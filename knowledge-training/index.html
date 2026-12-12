@@ -929,6 +929,109 @@ button.cal-cell small.chp{color:var(--gold-2)}
 @keyframes auraspin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.mons-bob,.mons-sh,.spark,.aura-rot{animation:none}}
 
+/* ===== 収まり修正：はみ出し解消＋各画面1画面完結（詳細だけスクロール） ===== */
+:root{ --tabh: calc(62px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
+
+/* --- ホーム：タブバーを引いた画面高さに全体を収める --- */
+body.on-home{overflow:hidden;padding-bottom:0}
+body.on-home .wrap.has-tabbar{height:100dvh;display:flex;flex-direction:column;padding-top:8px;padding-bottom:var(--tabh)}
+body.on-home .tabpane{flex:1;min-height:0;display:flex;flex-direction:column}
+.home{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;gap:10px}
+.home-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:12px 14px 14px}
+.home-stage::before{display:none}
+/* ステージは独立した窓：空・雲・丘・草原はこの中だけ。右上に雲を置かず「つぎ」を逃がす */
+.stage-view{position:relative;flex:1 1 auto;min-height:104px;border-radius:10px;border:2px solid rgba(255,255,255,.65);box-shadow:inset 0 0 0 2px rgba(7,12,34,.35);overflow:hidden;
+ background:
+  radial-gradient(ellipse 90px 26px at 20% 24%, rgba(255,255,255,.95) 60%, rgba(255,255,255,0) 62%),
+  radial-gradient(ellipse 120px 30px at 47% 13%, rgba(255,255,255,.9) 60%, rgba(255,255,255,0) 62%),
+  radial-gradient(ellipse 70px 20px at 60% 36%, rgba(255,255,255,.75) 60%, rgba(255,255,255,0) 62%),
+  radial-gradient(ellipse 300px 60px at 8% 79%, #4d9e4f 55%, rgba(77,158,79,0) 60%),
+  radial-gradient(ellipse 340px 70px at 95% 81%, #3f8f43 55%, rgba(63,143,67,0) 60%),
+  linear-gradient(180deg,#5ea9ef 0%,#9fd0f7 52%,#cfe9b8 68%,#79c25f 69%,#57a047 100%)}
+@media (prefers-color-scheme: dark){
+ .stage-view{background:
+  radial-gradient(circle 15px at 15% 20%, #f7f0cd 62%, rgba(247,240,205,0) 64%),
+  radial-gradient(circle 1.6px at 30% 30%, #fff 60%, rgba(255,255,255,0) 62%),
+  radial-gradient(circle 1.3px at 44% 16%, #fff 60%, rgba(255,255,255,0) 62%),
+  radial-gradient(circle 1.8px at 58% 38%, #fff 60%, rgba(255,255,255,0) 62%),
+  radial-gradient(circle 1.2px at 38% 44%, rgba(255,255,255,.8) 60%, rgba(255,255,255,0) 62%),
+  radial-gradient(ellipse 300px 60px at 8% 79%, #24401f 55%, rgba(36,64,31,0) 60%),
+  radial-gradient(ellipse 340px 70px at 95% 81%, #1d3319 55%, rgba(29,51,25,0) 60%),
+  linear-gradient(180deg,#0d1440 0%,#27356e 52%,#2c4a24 68%,#24401c 69%,#182c12 100%)}
+}
+.home-char{position:absolute;inset:0;width:auto;margin:0;display:flex;align-items:flex-end;justify-content:center;padding:6px 10px 0}
+.home-char svg{height:100%;width:auto;max-width:94%;max-height:330px;animation:none;filter:drop-shadow(0 6px 8px rgba(6,20,10,.35))}
+.home-next{top:8px;right:8px;width:44px;z-index:2;opacity:.5;filter:brightness(0) invert(1) drop-shadow(0 1px 3px rgba(20,40,80,.6))}
+.home-next span{font-size:10px;text-shadow:0 1px 3px rgba(20,40,80,.65)}
+.home-lvrow{margin-top:10px;flex-wrap:wrap;row-gap:4px}
+.home-lvname{font-size:20px;line-height:1.3;min-width:0;overflow-wrap:anywhere}
+.home-can{margin-top:3px;font-size:13px}
+.home-score{margin-top:6px}
+.home-score-num{font-size:36px}
+.home-bar{margin:8px auto 4px}
+.home-nextlv{font-size:13px}
+.home-parts{margin-top:4px}
+.home-stats{flex:none;margin:0}
+.home-stats div{padding:7px 6px}
+.home-stats b{font-size:22px}
+.home .nextact{flex:none;margin:0}
+.home-goal{flex:none;margin:0}
+
+/* --- ホーム＝今日の記録ダッシュボード（数字主役・ラベル最小） --- */
+.today-card,.today-score{background:linear-gradient(180deg,var(--panel-a),var(--panel-b));border:3px solid #fff;border-radius:14px;box-shadow:var(--win-ring),0 5px 16px rgba(2,6,20,.42);color:#fff}
+.today-card{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:16px 16px 14px}
+.today-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:15px;font-weight:800;letter-spacing:.06em}
+.today-date{font-size:13px;color:var(--text-2);font-weight:700;white-space:nowrap}
+.today-total{display:flex;align-items:baseline;justify-content:center;gap:6px;margin:4px 0 0}
+.today-total b{font-size:64px;font-weight:800;line-height:1.05;color:#fff;font-variant-numeric:tabular-nums}
+.today-total span{font-size:16px;font-weight:700;color:var(--text-2)}
+.today-cols{display:flex;gap:10px;margin-top:10px}
+.today-col{flex:1;min-width:0;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.35);border-radius:10px;padding:9px 8px;text-align:center;display:flex;flex-direction:column;gap:1px}
+.today-col .tc-lab{font-size:12.5px;font-weight:700;color:var(--text-2)}
+.today-col b{font-size:34px;font-weight:800;line-height:1.15;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.today-col b small{font-size:13.5px;font-weight:700;color:var(--text-2);margin-left:3px}
+.today-col .tc-sub{font-size:13px;font-weight:700;color:var(--gold-2)}
+.today-goal{margin-top:auto;padding-top:14px}
+.today-meta{display:flex;gap:20px;justify-content:center;font-size:14px;color:var(--text-2);margin-top:12px;border-top:1px solid rgba(255,255,255,.22);padding-top:10px;font-variant-numeric:tabular-nums}
+.today-meta b{color:var(--gold-2);font-size:17px}
+.today-score{flex:none;padding:12px 16px}
+.today-score .lvlbadge{background:linear-gradient(180deg,var(--gold-2),var(--gold));color:var(--gold-ink)}
+.ts-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ts-name{font-size:17px;font-weight:800;min-width:0;overflow-wrap:anywhere}
+.ts-next{margin-left:auto;font-size:13px;color:var(--text-2);white-space:nowrap}
+.ts-next b{color:var(--gold-2);font-size:15px}
+.ts-score{margin-top:4px}
+.ts-lab{font-size:12.5px;font-weight:700;color:var(--text-2)}
+.ts-score b{font-size:30px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.ts-unit{font-size:13px;color:var(--text-2);font-weight:600}
+.ts-bar{margin:6px 0 4px}
+.ts-parts{font-size:12px;color:rgba(255,255,255,.62);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+
+/* --- プレイ画面：長文でも見切れない（縮むのは本文エリアだけ、操作部は常時表示） --- */
+.wrap.focus .card.qcard:not(.rcard),.wrap.focus .card.icard{overflow-y:auto}
+.focus .qcard .qtext{flex:0 1 auto;min-height:0;overflow-y:auto}
+.focus .icard .bubble{flex:0 1 auto;min-height:0;overflow-y:auto}
+.focus .icard .ask{flex:0 1 auto;min-height:0;overflow-y:auto}
+.qcard .judge{padding:14px 12px 12px;margin-bottom:10px}
+.qcard .jmark{font-size:52px}
+.qcard .jtext{font-size:29px}
+
+/* --- 全画面のはみ出し総点検 --- */
+.lvlrow{flex-wrap:wrap;row-gap:4px}
+.lvlname{min-width:0;overflow-wrap:anywhere}
+.charinfo{min-width:0}
+.abar-l{flex:0 1 8.2em}
+.frow .n{min-width:0;overflow-wrap:anywhere}
+.chrow .ch-g{overflow-wrap:anywhere}
+.setcard-l{overflow-wrap:anywhere}
+.setcard-side .tag{white-space:nowrap}
+.week-head{flex-wrap:wrap;row-gap:2px}
+.fbar-p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbl th{white-space:normal;overflow-wrap:anywhere}
+.fig{overflow:hidden}
+.home-goal-line{overflow-wrap:anywhere}
+.momentum .lvlrow .note{flex:1 1 auto;text-align:right;min-width:0;overflow-wrap:anywhere}
+
     </style>
   </head>
   <body>
@@ -1530,23 +1633,32 @@ function renderHome(pane) {
   const solved = totalSolved();
   const comp = compositeScore();
   const lv = levelOf(comp.total);
+  const qN = qh.n + sph.n, qOk = qh.ok + sph.ok;
+  const qRate = qN ? Math.round((qOk / qN) * 100) : null;
+  const st = inqStateOf();
+  const dayScores = inqProg.groups.flatMap((g) => g.set.cases).map((q) => st[q.id]).filter((x) => gradeValid(x)).map((x) => x.score);
+  const inqAvg = dayScores.length ? Math.round((dayScores.reduce((a, x) => a + x, 0) / dayScores.length) * 10) / 10 : null;
   pane.innerHTML =
     '<section class="on home" aria-label="ホーム">' +
-    '<div class="home-stage">' +
-    (lv.nextMin !== null ? '<div class="home-next" aria-hidden="true">' + charSVG(lv.band.lv + 1) + '<span>つぎ</span></div>' : "") +
-    '<div class="home-char">' + charSVG(lv.band.lv) + "</div>" +
-    '<div class="home-lvrow"><span class="lvlbadge">Lv' + lv.band.lv + '</span><span class="home-lvname">' + lv.band.name + "</span></div>" +
-    '<p class="home-can">' + lv.band.can + "</p>" +
-    '<div class="home-score"><span class="home-score-lab">バグロー総合</span><span class="home-score-num">' + comp.total.toFixed(1) + '</span><span class="home-score-unit">/ 100</span></div>' +
-    '<div class="lvlbar home-bar" aria-hidden="true"><div style="width:' + (lv.frac * 100) + '%"></div></div>' +
-    '<div class="home-nextlv">' + (lv.toNext !== null ? "次のLvまで あと <b>" + lv.toNext.toFixed(1) + "</b>" : "最上位レベル") + " ・ 総回答数 <b>" + comp.vol + "</b>/1500</div>" +
-    '<div class="home-parts">' + comp.parts.map((x) => x.label + " " + (x.disp === null ? "—" : x.disp.toFixed(0))).join(" ・ ") + "</div>" +
-    "</div>" +
-    '<div class="home-stats"><div><b>' + streak + '</b><span>連続日数</span></div><div><b>' + solved + '</b><span>累計</span></div><div><b>' + solvedToday.total + '</b><span>今日</span></div></div>' +
-    '<button type="button" class="btn big nextact" id="nextact">' + (inqToday < GOAL_INQ ? "問合せへ（あと " + (GOAL_INQ - inqToday) + "問）" : "四択へ") + "</button>" +
-    '<div class="home-goal"><div class="home-goal-head"><span>今日の目標</span><span>問合せ <b>' + inqToday + "/" + GOAL_INQ + '</b></span></div>' +
+    '<div class="today-card">' +
+    '<div class="today-head"><span>今日の記録</span><span class="today-date">' + md(TODAY) + "（" + dowJa(TODAY) + '）</span></div>' +
+    '<div class="today-total"><b>' + solvedToday.total + '</b><span>問</span></div>' +
+    '<div class="today-cols">' +
+    '<div class="today-col"><span class="tc-lab">四択</span><b>' + solvedToday.quiz + '<small>問</small></b><span class="tc-sub">正答率 ' + (qRate === null ? "—" : qRate + "%") + '</span></div>' +
+    '<div class="today-col"><span class="tc-lab">問合せ</span><b>' + inqProg.setsDone + '<small>/3 セット</small></b><span class="tc-sub">平均 ' + (inqAvg === null ? "—" : inqAvg + "点") + '</span></div>' +
+    '</div>' +
+    '<div class="today-goal"><div class="home-goal-head"><span>今日の目標</span><span>問合せ <b>' + inqToday + "/" + GOAL_INQ + '</b></span></div>' +
     '<div class="home-goal-bar" aria-hidden="true"><div style="width:' + Math.min(100, (inqToday / GOAL_INQ) * 100) + '%"></div></div>' +
-    '<div class="home-goal-line">特化 ' + sph.ok + "/" + sph.n + " ・ 基礎 " + qh.ok + "/" + qh.n + " ・ セット " + inqProg.setsDone + "/3 ・ 今日 " + solvedToday.total + "問</div></div>" +
+    '<div class="home-goal-line">四択 ' + solvedToday.quiz + '問（基礎 ' + qh.ok + "/" + qh.n + " ・ 特化 " + sph.ok + "/" + sph.n + '）</div></div>' +
+    '<div class="today-meta"><span>連続 <b>' + streak + '</b>日</span><span>累計 <b>' + solved + '</b>問</span></div>' +
+    "</div>" +
+    '<div class="today-score">' +
+    '<div class="ts-row"><span class="lvlbadge">Lv' + lv.band.lv + '</span><span class="ts-name">' + lv.band.name + '</span><span class="ts-next">' + (lv.toNext !== null ? "次Lvまで あと <b>" + lv.toNext.toFixed(1) + "</b>点" : "最上位レベル") + '</span></div>' +
+    '<div class="ts-row ts-score"><span class="ts-lab">バグロー総合</span><b>' + comp.total.toFixed(1) + '</b><span class="ts-unit">/ 100</span></div>' +
+    '<div class="lvlbar ts-bar" aria-hidden="true"><div style="width:' + (lv.frac * 100) + '%"></div></div>' +
+    '<div class="ts-parts">' + comp.parts.map((x) => x.label + " " + (x.disp === null ? "—" : x.disp.toFixed(0))).join(" ・ ") + "</div>" +
+    "</div>" +
+    '<button type="button" class="btn big nextact" id="nextact">' + (inqToday < GOAL_INQ ? "問合せへ（あと " + (GOAL_INQ - inqToday) + "問）" : "四択へ") + "</button>" +
     "</section>";
   document.getElementById("nextact").onclick = () => { if (inqDayProgress(TODAY).done < GOAL_INQ) { pickDaySilent(TODAY); goTab("inq"); } else goTab("quiz"); };
 }
@@ -1591,6 +1703,7 @@ if (track) track.style.display = info.w === null? "none": "";
 function renderAll() {
 const app = document.getElementById("app");
 document.body.classList.toggle("focus-on", !!FOCUS);
+document.body.classList.toggle("on-home", !FOCUS && tab === "home");
 if (FOCUS) {
 app.innerHTML =
 '<div class="focus-shell"><div class="fbar"><div class="fbar-in"><button type="button" class="fback" id="fback" aria-label="前の画面に戻る"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>戻る</span></button><div class="fbar-main" id="fbar-main"></div></div><div class="fbar-track" id="fbar-track"><div class="fbar-fill" id="fbar-fill"></div></div></div>' +
@@ -1625,8 +1738,6 @@ function renderPrep(pane) {
  const PB = prevSet? (BOOK[prevSet.date] || null): null;
   pane.innerHTML =
     '<section class="on" aria-label="予習"><h2>予習</h2>' +
-    '<div class="card">' + calendarHTML(set.date) +
-    '<p class="toc-sel">第' + (idx + 1) + "章　" + esc(set.label) + "<span>" + esc(set.genre) + "</span></p></div>" +
     '<div class="card book" id="book-card"><div class="chips"><span class="chip q">第' + (idx + 1) + '章</span><span class="chip">' + esc(set.label) + "</span></div>" +
     '<h3 class="bh"><span>1</span>わかること</h3><ul class="goal">' + B.goals.map((g) => "<li>" + esc(g) + "</li>").join("") + "</ul>" +
 '<h3 class="bh"><span>2</span>今日の要点</h3><ul class="pts">' + String(set.sheet.point || "").split("\n").filter(Boolean).map((p) => "<li>" + esc(p) + "</li>").join("") + "</ul>" +
@@ -1637,7 +1748,9 @@ function renderPrep(pane) {
     '<h3 class="bh"><span>7</span>用語</h3><dl class="sheet terms">' + B.terms.map(([t, d]) => "<div><dt>" + esc(t) + "</dt><dd>" + esc(d) + "</dd></div>").join("") + "</dl>" +
     (PB? '<h3 class="bh"><span>8</span>前章の復習</h3><div class="sl2">第' + idx + '章のポイント</div><ul class="pts">' + PB.points.map((p) => "<li>" + esc(p) + "</li>").join("") + '</ul><div class="sl2">間違いやすい点</div><ul class="ngs">' + PB.ng.map((p) => "<li>" + esc(p) + "</li>").join("") + '</ul><div class="sl2">用語</div><dl class="sheet terms">' + PB.terms.map(([t, d]) => "<div><dt>" + esc(t) + "</dt><dd>" + esc(d) + "</dd></div>").join("") + "</dl>": "") +
 '<p style="font-size:13px;color:var(--text-2);margin:16px 0 0">' + esc(set.sheet.read) + "</p>" +
-    '<button type="button" class="btn big" style="margin-top:16px" id="prep-go-quiz">四択へ</button></div></section>';
+    '<button type="button" class="btn big" style="margin-top:16px" id="prep-go-quiz">四択へ</button></div>' +
+    '<div class="card">' + calendarHTML(set.date) +
+    '<p class="toc-sel">第' + (idx + 1) + "章　" + esc(set.label) + "<span>" + esc(set.genre) + "</span></p></div></section>";
   pane.querySelectorAll("[data-day]").forEach((b) => { b.onclick = () => { pickDay(b.getAttribute("data-day")); const c = document.getElementById("book-card"); if (c) c.scrollIntoView({ behavior: "smooth", block: "start" }); }; });
   document.getElementById("prep-go-quiz").onclick = () => goTab("quiz");
 }
@@ -1801,13 +1914,13 @@ function renderQuiz(pane) {
   const unseen = (set.sq || []).filter((q) => !S[q.id]).length;
   appendEndless();
   pane.innerHTML =
-    '<section class="on" aria-label="四択クイズ"><h2>四択</h2>' + calendarHTML(set.date) +
+    '<section class="on" aria-label="四択クイズ"><h2>四択</h2>' + '<div id="q-session">' + sessionHTML() + "</div>" +
     '<h3 class="sec">' + (set.date === TODAY ? "今日の特化" : esc(set.label) + "の特化") + '<span class="tag rel">' + (set.sq || []).length + '問</span><span class="tag">未出題 ' + unseen + "問</span></h3>" +
     '<div class="card"><div class="dash3"><div><b>' + dueList.length + "</b><span>今日の復習" + (fixN ? "<br>うち誤答 " + fixN : "") + '</span></div><div><b>' + spLeft + '</b><span>特化 未出題</span></div><div><b>' + streak + '</b><span>連続日数</span></div></div>' +
     '<div class="sl2">定着（全' + total + '問） <b>' + Math.round((cnt[4] / total) * 100) + '%</b></div><div class="stack">' +
     segs.map((sg, i) => cnt[i] ? '<i style="width:' + (cnt[i] / total) * 100 + "%;background:" + sg[1] + '"></i>' : "").join("") + '</div><div class="legend">' +
     segs.map((sg, i) => '<span style="--c:' + sg[1] + '">' + sg[0] + " " + cnt[i] + "</span>").join("") + "</div></div>" +
-    '<div id="q-session">' + sessionHTML() + "</div>" +
+    calendarHTML(set.date) +
     '<details class="stats"><summary>正答率</summary>' +
     '<div class="card" style="margin-top:14px"><div class="sl2">特化</div><div class="stat">' + esc(set.label) + " <b>" + spDay.ok + "/" + spDay.n + "</b> ・ 累計 " + spRate + "%（" + sp.ok + "/" + sp.n + "）・今日 " + spHistToday.ok + "/" + spHistToday.n + "</div></div>" +
     '<div class="card"><div class="sl2">基礎</div><div class="stat">' + qRate + "%（" + qs.ok + "/" + qs.n + "）・今日 " + qHistToday.ok + "/" + qHistToday.n + "</div>" +
@@ -1886,14 +1999,13 @@ function renderInq(pane) {
 const set = selSetOf(TODAY); const sp = getSP();
 const spDone = (set.sq || []).filter((q) => sp.seen[q.id]).length;
 const prog = inqDayProgress(set.date);
-let h = '<section class="on" aria-label="問合せ"><h2>問合せ</h2>' + calendarHTML(set.date) +
-'<div class="card hint"><span>特化 ' + spDone + "/" + (set.sq || []).length + '</span><button type="button" class="btn sub" id="inq-gosp">特化へ</button></div>' +
+let h = '<section class="on" aria-label="問合せ"><h2>問合せ</h2>' +
 '<p class="prog" id="inq-prog">' + inqProgHTML() + "</p>";
 prog.groups.forEach((g, gi) => {
 const gs = g.set; const ss = setStats(gs);
 h += '<button type="button" class="setcard" data-setopen="' + gs.date + '"><span class="setcard-main"><span class="setcard-n">セット' + (gi + 1) + '</span><span class="setcard-l">' + esc(gs.genre) + '</span></span><span class="setcard-side">' + setTagHTML(gs, ss) + '<span class="setcard-go" aria-hidden="true">›</span></span></button>';
 });
-h += "</section>";
+h += '<div class="card hint"><span>特化 ' + spDone + "/" + (set.sq || []).length + '</span><button type="button" class="btn sub" id="inq-gosp">特化へ</button></div>' + calendarHTML(set.date) + "</section>";
 pane.innerHTML = h;
 pane.querySelectorAll("[data-day]").forEach((b) => { b.onclick = () => pickDay(b.getAttribute("data-day"));});
 document.getElementById("inq-gosp").onclick = goSp;
@@ -1974,7 +2086,7 @@ pane.innerHTML =
 '<div class="stat" style="text-align:center">問合せ <b>' + inqToday + "</b>/" + GOAL_INQ + " ・ セット <b>" + inqProg.setsDone + "</b>/3 ・ 総回答数 <b>" + comp.vol + "</b>" + (inqToday >= GOAL_INQ ? '<span class="goalchip">達成</span>' : "") + "</div>" +
 (nextMile ? '<div class="mile"><div class="mile-row"><span>累計 ' + nextMile + '問まで</span><span>あと <b>' + (nextMile - solvedTotal) + '</b>問</span></div><div class="mile-bar" aria-hidden="true"><div style="width:' + Math.min(100, (solvedTotal / nextMile) * 100) + '%"></div></div></div>' : "") +
 '<div class="dots" aria-label="直近14日">' + dots14.map((d) => '<i class="' + (dayDone(d) ? "on" : "") + (d === TODAY ? " today" : "") + '"></i>').join("") + "</div>" +
-'<div class="mile" style="margin-top:12px"><div class="lvlrow" style="margin-top:0"><span class="charbox char-mini">' + charSVG(lv.band.lv) + '</span><span class="lvlbadge">Lv' + lv.band.lv + '</span><span class="lvlname">' + lv.band.name + '</span><span class="note" style="margin-left:auto">' + (lv.toNext !== null ? '次まで あと <b style="color:var(--text)">' + lv.toNext.toFixed(1) + "</b>点" : "最上位") + '</span></div><div class="lvlbar" aria-hidden="true"><div style="width:' + lv.frac * 100 + '%"></div></div><p class="lvlcan">' + lv.band.can + "</p></div></div>" +
+'<div class="mile" style="margin-top:12px"><div class="lvlrow" style="margin-top:0"><span class="lvlbadge">Lv' + lv.band.lv + '</span><span class="lvlname">' + lv.band.name + '</span><span class="note" style="margin-left:auto">' + (lv.toNext !== null ? '次まで あと <b style="color:var(--text)">' + lv.toNext.toFixed(1) + "</b>点" : "最上位") + '</span></div><div class="lvlbar" aria-hidden="true"><div style="width:' + lv.frac * 100 + '%"></div></div><p class="lvlcan">' + lv.band.can + "</p></div></div>" +
 '<div class="card"><h3 class="sl2">直近14日 ・ 今週 ' + weekSum + '問</h3><div class="chart chart14" role="img" aria-label="直近14日の解いた問題数。今週合計' + weekSum + '問">' +
 days14.map((d) => { const s = solvedForDay(d); return '<div class="col' + (d === TODAY ? " today" : "") + '"><span class="cval">' + s.total + '</span><div class="cbar" style="height:' + Math.max(4, (s.total / max14) * 88) + 'px"></div><span class="clab">' + (+d.slice(8, 10)) + "</span></div>"; }).join("") + "</div>" +
 '<p class="weekdiff">先週 ' + prevWeekSum + "問 → 今週 <b>" + weekSum + "問</b>" + (weekSum - prevWeekSum !== 0 ? "（" + (weekSum - prevWeekSum > 0 ? "+" : "") + (weekSum - prevWeekSum) + "）" : "") + "</p>" +
@@ -1989,7 +2101,7 @@ QF.map((f, k) => abar(f, (qs.byF[k] || {}).ok || 0, (qs.byF[k] || {}).n || 0)).j
 (setHist.length ? '<div class="card"><h3 class="sl2">問合せ セット別</h3>' + setHist.map((x) => '<div class="abar"><span class="abar-l">' + md(x.s.date) + " " + esc(x.s.label) + '</span><span class="abar-bar"><i style="width:' + x.st.setAvg + '%"></i></span><span class="abar-v">' + x.st.setAvg + "<small>点</small></span></div>").join("") + "</div>" : "") +
 (weak.length ? '<div class="card"><h3 class="sl2">苦手</h3>' + weak.map((id) => '<div class="weakrow"><span class="weakq">' + esc(String(ITEM[id].q.q || "").slice(0, 30)) + '</span><span class="weakn">×' + (S[id].lapses || 0) + "</span></div>").join("") + "</div>" : "") +
 "<h2>レベル</h2><div class=\"card\"><ul class=\"ladder\">" +
-LEVELS.map((b) => '<li class="' + (b.lv === lv.band.lv ? "cur" : comp.total >= b.min ? "done" : "") + '"><span class="lchar' + (b.lv > lv.band.lv ? " sil" : "") + '">' + charSVG(b.lv) + '</span><span class="llv">Lv' + b.lv + '</span><span class="lname">' + b.name + "</span><span>" + b.can + "</span></li>").join("") + "</ul></div>" +
+LEVELS.map((b) => '<li class="' + (b.lv === lv.band.lv ? "cur" : comp.total >= b.min ? "done" : "") + '"><span class="llv">Lv' + b.lv + '</span><span class="lname">' + b.name + "</span><span>" + b.can + "</span></li>").join("") + "</ul></div>" +
 "<h2>分野別</h2><div class=\"card\">" +
 CATS.map((c) => { const b = qs.byF[c.qf] || { n: 0, ok: 0 }; return '<div class="cat"><h3>' + c.name + "<span>" + c.w + "% ・ 四択 " + b.ok + "/" + b.n + "</span></h3>" + c.items.map(([n, s]) => '<div class="frow"><div class="n">' + n + " ★" + s + '</div><div class="bar"><div class="fill" style="width:' + s * 20 + "%" + (s < 3 ? ";background:var(--warn)" : "") + '"></div></div><div class="p">' + s * 20 + "</div></div>").join("") + "</div>"; }).join("") +
 "</div></section>";
