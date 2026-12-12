@@ -1032,6 +1032,26 @@ body.on-home .tabpane{flex:1;min-height:0;display:flex;flex-direction:column}
 .home-goal-line{overflow-wrap:anywhere}
 .momentum .lvlrow .note{flex:1 1 auto;text-align:right;min-width:0;overflow-wrap:anywhere}
 
+/* ===== 全画面100dvh化：全タブ共通シェル（スタンドアロンでも下に素の背景だけの空白を作らない） ===== */
+/* section.on{display:block} が .home等の display:flex に勝ち、カードが伸びず余白が残る不具合の恒久対策も兼ねる */
+body:not(.focus-on){height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
+body:not(.focus-on) #app{flex:1;min-height:0;display:flex;flex-direction:column}
+body:not(.focus-on) .wrap.has-tabbar{flex:1;min-height:0;height:auto;display:flex;flex-direction:column;padding-top:8px;padding-bottom:var(--tabh)}
+body:not(.focus-on) .tabpane{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column}
+body:not(.focus-on) .tabpane>section{flex:1 0 auto}
+body:not(.focus-on) .tabpane>section.on{display:flex;flex-direction:column}
+/* 内容が短い画面は主カード／主ボタンが伸びて余白を吸収する（数字・バー類は間延びさせない） */
+body:not(.focus-on) section[aria-label="予習"] .card.book{flex:1 0 auto}
+body:not(.focus-on) section[aria-label="四択クイズ"] #q-session{flex:1 0 auto;min-height:0;display:flex;flex-direction:column}
+body:not(.focus-on) section[aria-label="四択クイズ"] #q-session>.card{flex:1 0 auto}
+body:not(.focus-on) section[aria-label="問合せ"] .setcard{flex:1 0 auto}
+body:not(.focus-on) section[aria-label="記録"]>.card:last-of-type{flex:1 0 auto}
+/* ホーム：余白を1か所に溜めず、統計ボックスの伸長＋ブロック間の均等配分で分散させる */
+body:not(.focus-on) .today-card{justify-content:space-between}
+body:not(.focus-on) .today-cols{flex:1 1 auto}
+body:not(.focus-on) .today-col{justify-content:center}
+body:not(.focus-on) .today-goal{margin-top:14px}
+
     </style>
   </head>
   <body>
