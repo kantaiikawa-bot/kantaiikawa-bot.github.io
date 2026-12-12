@@ -692,6 +692,67 @@ body.focus-on{overflow:hidden;height:100dvh}
 .lchar svg{display:block;width:100%}
 .lchar.sil{filter:brightness(0);opacity:.26}
 @media (prefers-color-scheme: dark){.lchar.sil{filter:brightness(0) invert(1);opacity:.30}}
+    
+/* ===== ホーム改修：下部固定タブバー＋モンスター主役ホーム＋記録の詳細分析 ===== */
+.wrap.has-tabbar{padding-bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+nav.tabbar{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:40;background:var(--surface);border-top:1px solid var(--border-2);border-bottom:0;box-shadow:0 -4px 16px rgba(20,24,30,.08);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.tabbar .tb-in{max-width:640px;margin:0 auto;display:flex}
+.tabbar .tb-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;padding:6px 2px 4px;background:none;border:0;border-bottom:0;color:var(--text-2);font-size:11px;font-weight:700;line-height:1.2}
+.tabbar .tb-btn svg{width:24px;height:24px;display:block}
+.tabbar .tb-btn.on{color:var(--accent);background:color-mix(in srgb, var(--accent) 9%, transparent)}
+.tabbar .tb-btn:active{background:var(--surface-2)}
+
+/* --- ホーム：育成アプリ風ステージ --- */
+.home-stage{position:relative;background:linear-gradient(155deg,var(--panel-a),var(--panel-b));border-radius:var(--r-lg);color:#fff;padding:18px 16px 16px;box-shadow:var(--shadow-2);overflow:hidden;text-align:center}
+.home-char{width:min(58vw,250px);margin:2px auto 4px;line-height:0;position:relative}
+.home-char::before{content:"";position:absolute;inset:6% 4%;border-radius:50%;background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.34),rgba(255,255,255,.07) 62%,transparent 72%);z-index:0}
+.home-char svg{position:relative;z-index:1;filter:drop-shadow(0 10px 14px rgba(0,0,0,.28));animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.home-char svg{animation:none}}
+.home-next{position:absolute;top:10px;right:12px;width:52px;line-height:1;filter:brightness(0) invert(1);opacity:.30;text-align:center}
+.home-next svg{display:block;width:100%}
+.home-next span{font-size:10px;font-weight:700;letter-spacing:.14em;color:#fff}
+.home-lvrow{display:flex;align-items:center;justify-content:center;gap:8px}
+.home-lvrow .lvlbadge{background:linear-gradient(180deg,var(--gold-2),var(--gold));color:var(--gold-ink);box-shadow:0 2px 6px rgba(0,0,0,.28);font-size:15px;padding:3px 14px}
+.home-lvname{font-size:21px;font-weight:800;color:#fff}
+.home-can{font-size:13.5px;color:rgba(255,255,255,.85);margin:5px 0 0}
+.home-score{display:flex;align-items:baseline;justify-content:center;gap:7px;margin-top:10px}
+.home-score-lab{font-size:12.5px;font-weight:700;color:rgba(255,255,255,.72)}
+.home-score-num{font-size:42px;font-weight:800;line-height:1;color:#fff;font-variant-numeric:tabular-nums}
+.home-score-unit{font-size:14px;font-weight:600;color:rgba(255,255,255,.65)}
+.home-bar{background:rgba(255,255,255,.22);margin:10px auto 6px;max-width:420px}
+.home-bar>div{background:linear-gradient(90deg,var(--gold-2),var(--gold))}
+.home-nextlv{font-size:13.5px;color:rgba(255,255,255,.85)}
+.home-nextlv b{color:var(--gold-2);font-size:16px}
+.home-parts{font-size:12.5px;color:rgba(255,255,255,.62);margin-top:6px;font-variant-numeric:tabular-nums}
+.home-stats{display:flex;gap:10px;margin:12px 0 0}
+.home-stats div{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-1);padding:9px 6px;text-align:center}
+.home-stats b{display:block;font-size:25px;font-weight:800;line-height:1.15;color:var(--caution);font-variant-numeric:tabular-nums}
+.home-stats span{font-size:12px;color:var(--text-2);font-weight:600}
+.home .nextact{margin:12px 0 0}
+.home-goal{margin-top:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-1);padding:11px 14px}
+.home-goal-head{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:700;color:var(--text-2)}
+.home-goal-head b{color:var(--accent);font-size:15px}
+.home-goal-bar{height:7px;background:var(--surface-2);border-radius:var(--r-pill);overflow:hidden;margin:7px 0 6px}
+.home-goal-bar>div{height:100%;background:linear-gradient(90deg,var(--btn-a),var(--accent));border-radius:var(--r-pill);transition:width .55s var(--ease)}
+.home-goal-line{font-size:12.5px;color:var(--text-2);font-variant-numeric:tabular-nums}
+
+/* --- 記録：分析バー --- */
+.abar{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:14px}
+.abar-l{flex:0 0 8.2em;min-width:0;font-weight:600;color:var(--text-2);overflow-wrap:anywhere}
+.abar-bar{flex:1;height:9px;background:var(--surface-2);border-radius:var(--r-pill);overflow:hidden}
+.abar-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--btn-a),var(--accent));border-radius:var(--r-pill);transition:width .55s var(--ease)}
+.abar-v{flex:none;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.abar-v small{font-size:12px;color:var(--text-2);font-weight:600;margin-left:3px}
+.weakrow{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);font-size:14.5px}
+.weakrow:last-child{border-bottom:0}
+.weakq{flex:1;min-width:0;line-height:1.45}
+.weakn{flex:none;font-weight:800;color:var(--error);font-variant-numeric:tabular-nums}
+.chart14{gap:3px}
+.chart14 .cval{font-size:11px}
+.chart14 .clab{font-size:10.5px}
+.sentnote{font-size:12px;color:rgba(255,255,255,.75);text-align:center;margin:6px 0 0}
+
     </style>
   </head>
   <body>
@@ -761,54 +822,99 @@ const LEVELS = [
 function levelOf(score) { let band = LEVELS[0]; for (const b of LEVELS) if (score >= b.min) band = b; const next = LEVELS.find((b) => b.min > band.min) || null; const nextMin = next ? next.min : null; return { band, nextMin, toNext: nextMin === null ? null : Math.round((nextMin - score) * 10) / 10, frac: nextMin === null ? 1 : Math.min(1, Math.max(0, (score - band.min) / (nextMin - band.min))) }; }
 const RELAY_URL = "https://script.google.com/macros/s/AKfycbzq2VmPItrAXAM8qzQC9JDjqp4MQfF5vjkeRFVjAs5m4r6_YbJvZ5-LZSPR23t8S8Bx2A/exec";
 const RELAY_KEY = "0f035379480b27d00fce9987d3791818";
-const relaySent = {};
+/* 今日の統計スナップショット（記録タブと同じ集計）。送信はサーバー側タイマーが担うため、ページは保存だけ行う */
+function buildStatsSnapshot() {
+  const comp = compositeScore(); const lv = levelOf(comp.total);
+  const s = solvedForDay(TODAY); const prog = inqDayProgress(TODAY);
+  const qh = getHist("quizHist")[TODAY] || { n: 0, ok: 0 };
+  const sph = getSP().byDay[TODAY] || { n: 0, ok: 0 };
+  const st = inqStateOf();
+  const dayScores = prog.groups.flatMap((g) => g.set.cases).map((q) => st[q.id]).filter((x) => gradeValid(x)).map((x) => x.score);
+  const inquiryAvg = dayScores.length ? Math.round((dayScores.reduce((a, x) => a + x, 0) / dayScores.length) * 10) / 10 : null;
+  const qs = getQS(); const S = getSRS();
+  const boxCounts = [0, 0, 0, 0, 0, 0, 0];
+  for (const id in S) { const r = S[id]; if (!r) continue; boxCounts[Math.min(6, Math.max(0, r.box || 0))]++; }
+  const weakIds = Object.keys(S).filter((id) => S[id] && (S[id].lapses || 0) > 0 && ITEM[id]).sort((a, b) => (S[b].lapses - S[a].lapses) || ((S[b].n || 0) - (S[a].n || 0))).slice(0, 5);
+  return {
+    score: comp.total, lv: lv.band.lv, lvName: lv.band.name,
+    totalAnswers: comp.vol, streak: computeStreak(TODAY),
+    todayTotal: s.total, todayQuiz: s.quiz, todayInquiry: s.inq, todaySets: prog.setsDone,
+    basicCorrect: qh.ok, basicTotal: qh.n, specialCorrect: sph.ok, specialTotal: sph.n,
+    inquiryAvg: inquiryAvg,
+    categories: QF.map((f, k) => { const b = qs.byF[k] || { n: 0, ok: 0 }; return { name: f, pct: b.n ? Math.round((b.ok / b.n) * 100) : null }; }),
+    boxes: boxCounts,
+    weak: weakIds.map((id) => String(ITEM[id].q.q || "").slice(0, 30))
+  };
+}
+function saveSnapshot() {
+  if (!RELAY_URL || !RELAY_KEY) return;
+  try {
+    fetch(RELAY_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ key: RELAY_KEY, action: "save", date: TODAY, stats: buildStatsSnapshot() }) }).catch(() => {});
+  } catch (e) {}
+}
 function charSVG(lv) {
   const bodies = ["#aebba9", "#97c2a1", "#79ba8a", "#57ad77", "#3fa36b", "#2f9963", "#248359", "#1b7250", "#135c40", "#0b4630"];
-  const bellies = ["#c9d1c4", "#c0dec8", "#a9dbb8", "#92d2a7", "#7ec69c", "#6abb91", "#57ad83", "#449a71", "#327f5b", "#1c6a45"];
-  const body = bodies[lv - 1], belly = bellies[lv - 1];
-  const ink = "#1f2f27", bone = "#e7dcbc", gold = "#e9c767", goldD = "#b8860b";
+  const lights = ["#ccd6c7", "#b9dcc2", "#a2d8b1", "#8ccf9e", "#74c48f", "#60ba84", "#4cab77", "#3b9c68", "#2a8557", "#166b41"];
+  const darks = ["#87987f", "#6f9c78", "#549a64", "#3c8a52", "#2a7c46", "#206e3d", "#185e34", "#114c2a", "#0b3d21", "#052e18"];
+  const bellies = ["#d5dccf", "#cde6d3", "#bce2c6", "#a9dab6", "#93d0a5", "#82c697", "#6db889", "#55a375", "#3f8c5e", "#22714a"];
+  const body = bodies[lv - 1], light = lights[lv - 1], dark = darks[lv - 1], belly = bellies[lv - 1];
+  const ink = "#1c2b23", bone = "#efe3c2", boneD = "#c9b586", gold = "#e9c767", goldD = "#b8860b";
+  const gid = "cg" + lv;
   const sc = (0.60 + lv * 0.04).toFixed(2);
-  let g = '<ellipse cx="50" cy="94" rx="30" ry="4" fill="#000" opacity=".14"/>';
-  if (lv >= 9) g += '<ellipse cx="50" cy="50" rx="47" ry="47" fill="none" stroke="' + gold + '" stroke-width="2.5" opacity=".5"/><ellipse cx="50" cy="50" rx="41.5" ry="41.5" fill="none" stroke="' + gold + '" stroke-width="1.2" opacity=".3"/>';
+  let g = '<defs>' +
+    '<linearGradient id="' + gid + 'b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + light + '"/><stop offset=".55" stop-color="' + body + '"/><stop offset="1" stop-color="' + dark + '"/></linearGradient>' +
+    '<radialGradient id="' + gid + 'e" cx=".5" cy=".38" r=".75"><stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset=".55" stop-color="' + belly + '"/><stop offset="1" stop-color="' + belly + '"/></radialGradient>' +
+    '<linearGradient id="' + gid + 'h" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="' + boneD + '"/><stop offset="1" stop-color="#f7efdb"/></linearGradient>' +
+    '<linearGradient id="' + gid + 'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4dc8f"/><stop offset="1" stop-color="' + goldD + '"/></linearGradient>' +
+    (lv >= 8 ? '<radialGradient id="' + gid + 'a" cx=".5" cy=".5" r=".5"><stop offset=".72" stop-color="' + gold + '" stop-opacity="0"/><stop offset=".92" stop-color="' + gold + '" stop-opacity=".38"/><stop offset="1" stop-color="' + gold + '" stop-opacity="0"/></radialGradient>' : "") +
+    '</defs>';
+  if (lv >= 8) g += '<circle cx="50" cy="52" r="49" fill="url(#' + gid + 'a)"/>';
+  if (lv >= 9) g += '<ellipse cx="50" cy="50" rx="46.5" ry="46.5" fill="none" stroke="' + gold + '" stroke-width="2.2" opacity=".55"/><ellipse cx="50" cy="50" rx="41" ry="41" fill="none" stroke="' + gold + '" stroke-width="1" opacity=".3"/>';
+  g += '<ellipse cx="50" cy="94.5" rx="31" ry="4.2" fill="#000" opacity=".16"/>';
   g += '<g transform="translate(50 92) scale(' + sc + ') translate(-50 -92)">';
+  if (lv >= 5) g += '<path d="M80 74 C92 76 97 84 95 92 C89 88 83 86 78 85 Z" fill="url(#' + gid + 'b)" stroke="' + dark + '" stroke-width="1.6"/>';
   if (lv >= 7) {
-    const ws = lv >= 9 ? 1.3 : 1;
-    const wing = '<path d="M22 62 C9 58 3 47 5 34 C9 41 13 42 15 39 C15 46 18 51 23 53 Z" fill="' + belly + '" stroke="' + body + '" stroke-width="2"/>';
-    g += '<g transform="translate(22 60) scale(' + ws + ') translate(-22 -60)">' + wing + "</g>";
-    g += '<g transform="translate(78 60) scale(' + (-ws) + " " + ws + ') translate(-22 -60)">' + wing + "</g>";
+    const ws = lv >= 9 ? 1.28 : 1;
+    const wing = '<path d="M23 63 C9 60 2 48 4 33 C8 41 12 42 14.5 38.5 C14.5 46 17.5 52 23 54.5 Z" fill="url(#' + gid + 'e)" stroke="' + dark + '" stroke-width="1.8"/><path d="M20 55 C14 50 10 44 8.5 37" fill="none" stroke="' + dark + '" stroke-width="1.3" opacity=".5"/>';
+    g += '<g transform="translate(23 60) scale(' + ws + ') translate(-23 -60)">' + wing + "</g>";
+    g += '<g transform="translate(77 60) scale(' + (-ws) + " " + ws + ') translate(-23 -60)">' + wing + "</g>";
   }
-  if (lv >= 6) g += '<path d="M25 27 L33 11 L41 25 Z M42 17 L50 3 L58 17 Z M59 25 L67 11 L75 27 Z" fill="' + bone + '"/>';
-  if (lv >= 3) g += '<ellipse cx="35" cy="90" rx="8" ry="4" fill="' + body + '"/><ellipse cx="65" cy="90" rx="8" ry="4" fill="' + body + '"/>';
-  g += '<path d="M50 13 C71 13 85 33 85 57 C85 78 70 91 50 91 C30 91 15 78 15 57 C15 33 29 13 50 13 Z" fill="' + body + '"' + (lv >= 9 ? ' stroke="' + gold + '" stroke-width="1.6"' : "") + "/>";
-  g += '<ellipse cx="50" cy="73" rx="16" ry="12" fill="' + belly + '"/>';
-  if (lv >= 8) g += '<path d="M36 68 h28 M37 76 h26" stroke="' + body + '" stroke-width="1.8" opacity=".55" fill="none"/>';
-  if (lv === 2) g += '<ellipse cx="50" cy="11" rx="4" ry="5.5" fill="' + bone + '"/>';
-  if (lv === 3 || lv === 4) g += '<ellipse cx="35" cy="15" rx="3.6" ry="5" transform="rotate(-14 35 15)" fill="' + bone + '"/><ellipse cx="65" cy="15" rx="3.6" ry="5" transform="rotate(14 65 15)" fill="' + bone + '"/>';
-  if (lv >= 5 && lv <= 7) g += '<path d="M31 21 C21 17 17 8 21 2 C27 8 33 12 37 14 Z" fill="' + bone + '"/><path d="M69 21 C79 17 83 8 79 2 C73 8 67 12 63 14 Z" fill="' + bone + '"/>';
-  if (lv >= 8) g += '<path d="M29 24 C14 20 8 8 13 0 C21 9 29 14 37 16 Z" fill="' + bone + '"/><path d="M71 24 C86 20 92 8 87 0 C79 9 71 14 63 16 Z" fill="' + bone + '"/><path d="M23 18 l5 4 M77 18 l-5 4" stroke="' + goldD + '" stroke-width="2.4" fill="none"/>';
-  if (lv >= 9) g += '<path d="M50 25 L55 32 L50 39 L45 32 Z" fill="#d84f4f" stroke="' + goldD + '" stroke-width="1.2"/>';
+  if (lv >= 6) g += '<path d="M25 28 L33 10 L41.5 25.5 Z M41.5 18 L50 2.5 L58.5 18 Z M58.5 25.5 L67 10 L75 28 Z" fill="url(#' + gid + 'h)" stroke="' + boneD + '" stroke-width="1.4" stroke-linejoin="round"/>';
+  if (lv >= 3) g += '<path d="M27 90 a8 4.2 0 0 1 16 0 Z" fill="url(#' + gid + 'b)" stroke="' + dark + '" stroke-width="1.4"/><path d="M57 90 a8 4.2 0 0 1 16 0 Z" fill="url(#' + gid + 'b)" stroke="' + dark + '" stroke-width="1.4"/><path d="M32 89.4 v-3 M38 89.4 v-3 M62 89.4 v-3 M68 89.4 v-3" stroke="' + dark + '" stroke-width="1.2"/>';
+  g += '<path d="M50 13 C71 13 85 33 85 57 C85 78 70 91 50 91 C30 91 15 78 15 57 C15 33 29 13 50 13 Z" fill="url(#' + gid + 'b)" stroke="' + dark + '" stroke-width="1.6"' + (lv >= 9 ? ' stroke="' + goldD + '"' : "") + "/>";
+  if (lv >= 2) g += '<circle cx="24" cy="66" r="3.4" fill="' + dark + '" opacity=".20"/><circle cx="76" cy="66" r="3.4" fill="' + dark + '" opacity=".20"/><circle cx="27" cy="76" r="2.3" fill="' + dark + '" opacity=".16"/><circle cx="73" cy="76" r="2.3" fill="' + dark + '" opacity=".16"/>';
+  g += '<ellipse cx="50" cy="74" rx="16.5" ry="12.5" fill="url(#' + gid + 'e)" stroke="' + dark + '" stroke-width=".8" stroke-opacity=".35"/>';
+  if (lv >= 8) g += '<path d="M35.5 69 a16.5 12.5 0 0 0 29 0 M37 77 a14 10.5 0 0 0 26 0" stroke="' + dark + '" stroke-width="1.5" opacity=".45" fill="none"/>';
+  g += '<ellipse cx="35" cy="27" rx="9" ry="14" transform="rotate(-18 35 27)" fill="#fff" opacity=".26"/>';
+  g += '<ellipse cx="31" cy="21" rx="3.4" ry="5.5" transform="rotate(-18 31 21)" fill="#fff" opacity=".4"/>';
+  if (lv === 2) g += '<ellipse cx="50" cy="11" rx="4.2" ry="6" fill="url(#' + gid + 'h)" stroke="' + boneD + '" stroke-width="1.2"/>';
+  if (lv === 3 || lv === 4) g += '<g fill="url(#' + gid + 'h)" stroke="' + boneD + '" stroke-width="1.2"><ellipse cx="35" cy="14.5" rx="3.8" ry="5.4" transform="rotate(-14 35 14.5)"/><ellipse cx="65" cy="14.5" rx="3.8" ry="5.4" transform="rotate(14 65 14.5)"/></g>';
+  if (lv >= 5 && lv <= 7) g += '<path d="M31 21 C20 17 16 7 20.5 1 C27 8 33.5 12 37.5 14 Z" fill="url(#' + gid + 'h)" stroke="' + boneD + '" stroke-width="1.3"/><path d="M69 21 C80 17 84 7 79.5 1 C73 8 66.5 12 62.5 14 Z" fill="url(#' + gid + 'h)" stroke="' + boneD + '" stroke-width="1.3"/>';
+  if (lv >= 8) g += '<path d="M29 24 C13 20 7 7 12.5 -1 C21 9 29.5 14 37.5 16.5 Z" fill="url(#' + gid + 'h)" stroke="' + boneD + '" stroke-width="1.4"/><path d="M71 24 C87 20 93 7 87.5 -1 C79 9 70.5 14 62.5 16.5 Z" fill="url(#' + gid + 'h)" stroke="' + boneD + '" stroke-width="1.4"/><path d="M22.5 17.5 l5.5 4.5 M77.5 17.5 l-5.5 4.5" stroke="' + goldD + '" stroke-width="2.2" fill="none"/>';
+  if (lv >= 9) g += '<path d="M50 24 L55.5 31.5 L50 39 L44.5 31.5 Z" fill="#d84f4f" stroke="' + goldD + '" stroke-width="1.2"/><path d="M50 24 L55.5 31.5 L50 33 L44.5 31.5 Z" fill="#fff" opacity=".35"/>';
   if (lv === 1) {
     g += '<path d="M31 48 q6 5 12 0 M57 48 q6 5 12 0" fill="none" stroke="' + ink + '" stroke-width="2.6" stroke-linecap="round"/>';
-    g += '<path d="M88 30 c2.8 4.6 4.6 7.4 4.6 10.2 a4.6 4.6 0 1 1 -9.2 0 C83.4 37.4 85.2 34.6 88 30 Z" fill="#8fc3e8"/>';
+    g += '<path d="M88 29 c2.9 4.8 4.8 7.7 4.8 10.6 a4.8 4.8 0 1 1 -9.6 0 C83.2 36.7 85.1 33.8 88 29 Z" fill="#8fc3e8" stroke="#5b93c4" stroke-width="1.2"/><path d="M86 37 a2.4 3.4 0 0 0 1.6 3" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round"/>';
     g += '<path d="M44 62 q3 -3 6 0 q3 3 6 0" fill="none" stroke="' + ink + '" stroke-width="2.4" stroke-linecap="round"/>';
   } else {
     if (lv <= 4) {
-      const r = lv === 2 ? 2.6 : 3.3;
+      const r = lv === 2 ? 2.7 : 3.4;
       g += '<circle cx="38" cy="47" r="' + r + '" fill="' + ink + '"/><circle cx="62" cy="47" r="' + r + '" fill="' + ink + '"/>';
-      if (lv >= 3) g += '<circle cx="39.2" cy="45.8" r="1.1" fill="#fff"/><circle cx="63.2" cy="45.8" r="1.1" fill="#fff"/>';
+      if (lv >= 3) g += '<circle cx="39.2" cy="45.7" r="1.15" fill="#fff"/><circle cx="63.2" cy="45.7" r="1.15" fill="#fff"/><circle cx="37" cy="48.4" r=".55" fill="#fff" opacity=".8"/><circle cx="61" cy="48.4" r=".55" fill="#fff" opacity=".8"/>';
     } else {
-      g += '<circle cx="38" cy="47" r="3.7" fill="' + ink + '"/><circle cx="62" cy="47" r="3.7" fill="' + ink + '"/><circle cx="39.3" cy="45.7" r="1.2" fill="#fff"/><circle cx="63.3" cy="45.7" r="1.2" fill="#fff"/>';
+      g += '<circle cx="38" cy="47" r="3.8" fill="' + ink + '"/><circle cx="62" cy="47" r="3.8" fill="' + ink + '"/><circle cx="39.3" cy="45.6" r="1.25" fill="#fff"/><circle cx="63.3" cy="45.6" r="1.25" fill="#fff"/><circle cx="36.8" cy="48.5" r=".6" fill="#fff" opacity=".85"/><circle cx="60.8" cy="48.5" r=".6" fill="#fff" opacity=".85"/>';
     }
-    if (lv >= 4 && lv <= 7) g += '<path d="M31 39 l13 3 M69 39 l-13 3" stroke="' + ink + '" stroke-width="2.6" stroke-linecap="round" fill="none"/>';
-    if (lv >= 8) g += '<path d="M30 38 l14 4 M70 38 l-14 4" stroke="' + ink + '" stroke-width="3.4" stroke-linecap="round" fill="none"/>';
-    if (lv === 2) g += '<circle cx="50" cy="61" r="2.2" fill="' + ink + '"/>';
+    if (lv >= 4 && lv <= 7) g += '<path d="M30.5 38.5 l13.5 3.2 M69.5 38.5 l-13.5 3.2" stroke="' + ink + '" stroke-width="2.6" stroke-linecap="round" fill="none"/>';
+    if (lv >= 8) g += '<path d="M29.5 37.5 l14.5 4.2 M70.5 37.5 l-14.5 4.2" stroke="' + ink + '" stroke-width="3.4" stroke-linecap="round" fill="none"/>';
+    if (lv === 2) g += '<circle cx="50" cy="61" r="2.3" fill="' + ink + '"/>';
     else if (lv === 3) g += '<path d="M43 59 q7 6 14 0" fill="none" stroke="' + ink + '" stroke-width="2.6" stroke-linecap="round"/>';
-    else if (lv <= 7) g += '<path d="M42 57 q8 9 16 0 q-3 7 -8 7 q-5 0 -8 -7 Z" fill="' + ink + '"/><path d="M45.5 58.5 L48.5 59.2 L46.8 64.5 Z M51.5 59.2 L54.5 58.5 L53.2 64.5 Z" fill="#fff"/>';
-    else g += '<path d="M40 56 q10 11 20 0 q-3 9 -10 9 q-7 0 -10 -9 Z" fill="' + ink + '"/><path d="M44 57.5 L47.5 58.4 L45.6 65 Z M52.5 58.4 L56 57.5 L54.4 65 Z" fill="#fff"/>';
-    if (lv >= 3 && lv <= 7) g += '<ellipse cx="29" cy="57" rx="4.5" ry="2.8" fill="#e89a7a" opacity=".45"/><ellipse cx="71" cy="57" rx="4.5" ry="2.8" fill="#e89a7a" opacity=".45"/>';
+    else if (lv <= 7) g += '<path d="M42 57 q8 9.5 16 0 q-2.8 7.5 -8 7.5 q-5.2 0 -8 -7.5 Z" fill="' + ink + '"/><path d="M45.8 62.5 q4.2 2.4 8.4 0 q-.8 2.6 -4.2 2.6 q-3.4 0 -4.2 -2.6 Z" fill="#e88a8a"/><path d="M45.5 58.3 L48.6 59 L46.8 64.6 Z M51.4 59 L54.5 58.3 L53.2 64.6 Z" fill="#fff"/>';
+    else g += '<path d="M40 56 q10 11.5 20 0 q-3 9.5 -10 9.5 q-7 0 -10 -9.5 Z" fill="' + ink + '"/><path d="M45.5 62.8 q4.5 2.6 9 0 q-.9 2.9 -4.5 2.9 q-3.6 0 -4.5 -2.9 Z" fill="#e88a8a"/><path d="M44 57.3 L47.6 58.2 L45.6 65.2 Z M52.4 58.2 L56 57.3 L54.4 65.2 Z" fill="#fff"/>';
+    if (lv >= 3 && lv <= 7) g += '<ellipse cx="28.5" cy="57" rx="4.8" ry="3" fill="#e89a7a" opacity=".5"/><ellipse cx="71.5" cy="57" rx="4.8" ry="3" fill="#e89a7a" opacity=".5"/>';
+    if (lv >= 8) g += '<ellipse cx="28" cy="57" rx="4.8" ry="3" fill="#e89a7a" opacity=".38"/><ellipse cx="72" cy="57" rx="4.8" ry="3" fill="#e89a7a" opacity=".38"/>';
   }
-  if (lv === 10) g += '<path d="M32 14 L37 2 L45 10 L50 0 L55 10 L63 2 L68 14 Z" fill="' + gold + '" stroke="' + goldD + '" stroke-width="1.4" stroke-linejoin="round"/><circle cx="50" cy="10.5" r="1.7" fill="#d84f4f"/>';
-  if (lv >= 9) g += '<path d="M11 21 l1.8 4.4 L17 27 l-4.2 1.6 L11 33 l-1.8 -4.4 L5 27 l4.2 -1.6 Z" fill="' + gold + '"/><path d="M89 40 l1.4 3.4 L94 45 l-3.6 1.4 L89 50 l-1.4 -3.6 L84 45 l3.6 -1.6 Z" fill="' + gold + '"/>';
+  if (lv === 10) g += '<path d="M31 15 L36.5 2 L44.5 10.5 L50 -1 L55.5 10.5 L63.5 2 L69 15 Z" fill="url(#' + gid + 'g)" stroke="' + goldD + '" stroke-width="1.5" stroke-linejoin="round"/><circle cx="50" cy="10.5" r="1.8" fill="#d84f4f"/><circle cx="36.5" cy="11" r="1.3" fill="#d84f4f"/><circle cx="63.5" cy="11" r="1.3" fill="#d84f4f"/>';
+  if (lv >= 9) g += '<path d="M11 20 l1.9 4.6 L17.5 26.5 l-4.6 1.9 L11 33 l-1.9 -4.6 L4.5 26.5 l4.6 -1.9 Z" fill="' + gold + '"/><path d="M89 39 l1.5 3.6 L94 44 l-3.5 1.5 L89 49 l-1.5 -3.5 L84 44 l3.5 -1.4 Z" fill="' + gold + '"/>';
   g += "</g>";
   return '<svg viewBox="0 0 100 100" width="100%" role="img" aria-label="Lv' + lv + 'モンスター" xmlns="http://www.w3.org/2000/svg">' + g + "</svg>";
 }
@@ -961,7 +1067,7 @@ function calcPress(key) {
 
 /* ================= 画面 ================= */
 const TODAY = ymd(new Date());
-let tab = "sheet";
+let tab = "home";
 let SES = null;
 let FOCUS = null; // {type:"quiz"} | {type:"inq", date} 専用画面表示中
 let showCalc = false;
@@ -1003,10 +1109,7 @@ function calendarHTML(selDate) {
     ["日", "月", "火", "水", "木", "金", "土"].map((w) => '<div class="cal-wd">' + w + "</div>").join("") + cells + "</div></div>";
 }
 
-function renderHeader() {
-  const el = document.getElementById("hdr");
-  if (!el) return;
-  const set = selSetOf(TODAY);
+function renderHome(pane) {
   const inqProg = inqDayProgress(TODAY);
   const inqToday = inqProg.done;
   const qh = getHist("quizHist")[TODAY] || { n: 0, ok: 0 };
@@ -1016,21 +1119,30 @@ function renderHeader() {
   const solved = totalSolved();
   const comp = compositeScore();
   const lv = levelOf(comp.total);
-  el.innerHTML =
-    '<div class="hero"><div class="ring' + (inqToday >= GOAL_INQ ? " done" : "") + '" style="--p:' + Math.min(100, (inqToday / GOAL_INQ) * 100) + '"><div class="rin"><b>' + inqToday + "/" + GOAL_INQ + '</b><span>問合せ</span></div></div>' +
-    '<div class="today"><div class="tt">今日 ' + solvedToday.total + '問</div><div>特化 <b>' + sph.ok + "/" + sph.n + '</b> ・ 基礎 <b>' + qh.ok + "/" + qh.n + '</b></div><div>' + (inqToday >= GOAL_INQ ? "問合せ 達成" : "セット " + inqProg.setsDone + "/3 ・ あと " + (GOAL_INQ - inqToday) + "問") + "</div></div></div>" +
-    '<div class="score"><div class="sl">バグロー総合</div><div class="big"><span>' + comp.total.toFixed(1) + '</span><small> / 100</small></div>' +
-    '<div class="pbar"><div class="pfill" style="width:' + comp.total + '%"></div>' + (lv.nextMin !== null ? '<i style="left:' + lv.nextMin + '%"></i>' : "") + "</div>" +
-    '<div class="charrow"><div class="charbox char-main">' + charSVG(lv.band.lv) + '</div><div class="charinfo"><div class="lvlrow"><span class="lvlbadge">Lv' + lv.band.lv + '</span><span class="lvlname">' + lv.band.name + '</span></div>' +
-    '<p class="lvlcan">' + lv.band.can + "</p></div>" + (lv.nextMin !== null ? '<div class="char-next" aria-hidden="true">' + charSVG(lv.band.lv + 1) + "</div>" : "") + "</div>" +
-    '<div class="parts">' + comp.parts.map((p) => '<div class="prow"><span class="plabel">' + p.label + '</span><span class="' + (p.disp === null ? "pscore none" : "pscore") + '">' + (p.disp === null ? "未実施" : p.disp.toFixed(1)) + '</span><span class="pw">×' + Math.round(p.weight * 100) + "%" + (p.note ? " ・ " + p.note : "") + "</span></div>").join("") + "</div>" +
-    '<div class="volrow"><span>総回答数</span><span><b>' + comp.vol + '</b> / 1500問</span></div><div class="volbar" aria-hidden="true"><div style="width:' + (comp.coef * 100) + '%"></div></div>' +
-    '<div class="next">' + (lv.toNext !== null ? "次のLvまで あと <b>" + lv.toNext.toFixed(1) + "</b>" : "最上位レベル") + "</div></div>" +
-    '<div class="kpis"><div><b>' + streak + '</b><span>連続日数</span></div><div><b>' + solved + '</b><span>累計</span></div></div>' +
-    '<button type="button" class="btn big nextact" id="nextact">' + (inqToday < GOAL_INQ ? "問合せへ（あと " + (GOAL_INQ - inqToday) + "問）" : "四択へ") + "</button>";
+  pane.innerHTML =
+    '<section class="on home" aria-label="ホーム">' +
+    '<div class="home-stage">' +
+    (lv.nextMin !== null ? '<div class="home-next" aria-hidden="true">' + charSVG(lv.band.lv + 1) + '<span>つぎ</span></div>' : "") +
+    '<div class="home-char">' + charSVG(lv.band.lv) + "</div>" +
+    '<div class="home-lvrow"><span class="lvlbadge">Lv' + lv.band.lv + '</span><span class="home-lvname">' + lv.band.name + "</span></div>" +
+    '<p class="home-can">' + lv.band.can + "</p>" +
+    '<div class="home-score"><span class="home-score-lab">バグロー総合</span><span class="home-score-num">' + comp.total.toFixed(1) + '</span><span class="home-score-unit">/ 100</span></div>' +
+    '<div class="lvlbar home-bar" aria-hidden="true"><div style="width:' + (lv.frac * 100) + '%"></div></div>' +
+    '<div class="home-nextlv">' + (lv.toNext !== null ? "次のLvまで あと <b>" + lv.toNext.toFixed(1) + "</b>" : "最上位レベル") + " ・ 総回答数 <b>" + comp.vol + "</b>/1500</div>" +
+    '<div class="home-parts">' + comp.parts.map((x) => x.label + " " + (x.disp === null ? "—" : x.disp.toFixed(0))).join(" ・ ") + "</div>" +
+    "</div>" +
+    '<div class="home-stats"><div><b>' + streak + '</b><span>連続日数</span></div><div><b>' + solved + '</b><span>累計</span></div><div><b>' + solvedToday.total + '</b><span>今日</span></div></div>' +
+    '<button type="button" class="btn big nextact" id="nextact">' + (inqToday < GOAL_INQ ? "問合せへ（あと " + (GOAL_INQ - inqToday) + "問）" : "四択へ") + "</button>" +
+    '<div class="home-goal"><div class="home-goal-head"><span>今日の目標</span><span>問合せ <b>' + inqToday + "/" + GOAL_INQ + '</b></span></div>' +
+    '<div class="home-goal-bar" aria-hidden="true"><div style="width:' + Math.min(100, (inqToday / GOAL_INQ) * 100) + '%"></div></div>' +
+    '<div class="home-goal-line">特化 ' + sph.ok + "/" + sph.n + " ・ 基礎 " + qh.ok + "/" + qh.n + " ・ セット " + inqProg.setsDone + "/3 ・ 今日 " + solvedToday.total + "問</div></div>" +
+    "</section>";
   document.getElementById("nextact").onclick = () => { if (inqDayProgress(TODAY).done < GOAL_INQ) { pickDaySilent(TODAY); goTab("inq"); } else goTab("quiz"); };
-  void set;
-  maybeAutoDaily();
+}
+function renderHeader() {
+  if (FOCUS || tab !== "home") return;
+  const pane = document.getElementById("pane");
+  if (pane) renderHome(pane);
 }
 function pickDaySilent(d) { store.inqDay = d; }
 
@@ -1077,13 +1189,19 @@ refreshFocusBar();
 renderTab();
 return;
 }
-app.innerHTML =
-    '<header><h1 class="sr-only">知識トレーニング</h1><div id="hdr"></div></header>' +
-    '<nav aria-label="タブ"><div class="in">' +
-    [["sheet", "予習"], ["quiz", "四択"], ["inq", "問合せ"], ["rec", "記録"]].map(([k, label]) => '<button type="button" data-tab="' + k + '"' + (tab === k ? ' class="on"' : "") + ">" + label + "</button>").join("") +
-    '</div></nav><div class="wrap"><div class="tabpane" id="pane"></div></div>';
+const TB_ICONS = {
+    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6.5 9.5V20h11V9.5"/></svg>',
+    sheet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h13v18H6z"/><path d="M6 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2"/><path d="M9.5 8h6M9.5 12h6"/></svg>',
+    quiz: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.6 12.4l2.4 2.4 4.4-5"/></svg>',
+    inq: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4H4v12h4v5l6-5h6z"/></svg>',
+    rec: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M7 20v-6M12 20V5M17 20v-9"/></svg>'
+  };
+  app.innerHTML =
+    '<h1 class="sr-only">知識トレーニング</h1><div class="wrap has-tabbar"><div class="tabpane" id="pane"></div></div>' +
+    '<nav class="tabbar" aria-label="タブ"><div class="tb-in">' +
+    [["home", "ホーム"], ["sheet", "予習"], ["quiz", "四択"], ["inq", "問合せ"], ["rec", "記録"]].map(([k, label]) => '<button type="button" class="tb-btn' + (tab === k ? " on" : "") + '" data-tab="' + k + '"' + (tab === k ? ' aria-current="page"' : "") + ">" + TB_ICONS[k] + "<span>" + label + "</span></button>").join("") +
+    "</div></nav>";
   app.querySelectorAll("[data-tab]").forEach((b) => { b.onclick = () => goTab(b.getAttribute("data-tab")); });
-  renderHeader();
   renderTab();
 }
 
@@ -1165,6 +1283,7 @@ function quizPick(j) {
   e.pick = j; e.ok = ok;
   if (!e.re) recordStatsWrites(it, ok, TODAY).forEach(([k, v]) => { store[k] = v; });
   store.srsBox = srsUpdate(e.id, ok, TODAY);
+  saveSnapshot();
   if (!ok && !e.re && SES.mode !== "test") { const at = Math.min(SES.q.length, SES.pos + 1 + 3 + Math.floor(Math.random() * 3)); SES.q.splice(at, 0, { id: e.id, re: true }); e.reAt = at - SES.pos; }
   renderHeader(); renderTab();
 }
@@ -1316,8 +1435,10 @@ return "<b>" + prog.done + "/9</b> ・ セット <b>" + prog.setsDone + "/3</b>"
 function onAnswer(id, value) {
 const next = Object.assign({}, inqStateOf());
 const cur = Object.assign({}, next[id] || {}, { a: value});
-if (typeof cur.score === "number" && cur.ga!== value) { delete cur.score; delete cur.ga; delete cur.g; delete cur.doneDate;}
+const invalidated = typeof cur.score === "number" && cur.ga!== value;
+if (invalidated) { delete cur.score; delete cur.ga; delete cur.g; delete cur.doneDate;}
 next[id] = cur; store.inqState = next;
+if (invalidated) saveSnapshot();
 // バッチボタンと進捗だけ更新（入力中のテキストエリアは触らない）
 const prog = inqDayProgress(selSetOf(TODAY).date);
 prog.groups.forEach((g, gi) => {
@@ -1344,6 +1465,7 @@ next[caseId] = cur; store.inqState = next;
 const gs = INQ_SETS.find((x) => x.date === setDate);
 if (gs && gs.cases.every((q) => gradeValid(next[q.id]))) delete checkingSets[setDate];
 if (gs) { if (gs.cases.every((q) => gradeValid(next[q.id]))) INQ_RESULT = true; else { const ni = gs.cases.findIndex((q) => !gradeValid(next[q.id])); if (ni >= 0) INQ_POS = ni; } }
+saveSnapshot();
 renderHeader(); renderTab();
 }
 function modelBoxHTML(q) {
@@ -1413,96 +1535,53 @@ bindBatchButtons();
 }
 
 /* ================= 記録 ================= */
-let repText = "", repMsg = "";
-function bar10(r) { const f = Math.max(0, Math.min(10, Math.round(r * 10))); return "■".repeat(f) + "□".repeat(10 - f); }
-function reportHead(title) {
-  const comp = compositeScore(); const lv = levelOf(comp.total); const streak = computeStreak(TODAY);
-  return [title, "総合 " + comp.total.toFixed(1) + "点 ｜ Lv" + lv.band.lv + " " + lv.band.name, "進捗 " + bar10(comp.coef) + " " + comp.vol + "/1500 ・ 連続" + streak + "日"];
-}
-function inqScoresOn(days) { const st = inqStateOf(); const out = []; for (const id in st) { const s = st[id]; if (s && days.indexOf(s.doneDate) >= 0 && gradeValid(s)) out.push(s.score); } return out; }
-function buildReportText(kind) {
-  if (kind === "daily") {
-    const s = solvedForDay(TODAY); const set = selSetOf(TODAY);
-    const qh = getHist("quizHist")[TODAY] || { n: 0, ok: 0 }; const sph = getSP().byDay[TODAY] || { n: 0, ok: 0 };
-    const sc = inqScoresOn([TODAY]); const avg = sc.length ? Math.round((sc.reduce((a, x) => a + x, 0) / sc.length) * 10) / 10 : null;
-    const lines = reportHead("【知識トレーニング】" + (set && set.label ? set.label : md(TODAY) + "（" + dowJa(TODAY) + "）"));
-    lines.push("今日 " + s.total + "問（四択 " + s.quiz + " ・ 問合せ " + s.inq + "/" + GOAL_INQ + " ・ " + inqDayProgress(TODAY).setsDone + "/3セット）");
-    lines.push("正解 基礎 " + qh.ok + "/" + qh.n + " ・ 特化 " + sph.ok + "/" + sph.n);
-    lines.push(avg === null ? "問合せAI なし" : "問合せAI 平均 " + avg + "点（" + sc.length + "問）");
-    return { text: lines.join("\n"), period: TODAY };
-  }
-  const days = Array.from({ length: 7 }, (_, i) => addDays(TODAY, -6 + i));
-  const quiz = days.reduce((a, d) => a + solvedForDay(d).quiz, 0);
-  const inq = days.reduce((a, d) => a + solvedForDay(d).inq, 0);
-  const sc = inqScoresOn(days); const avg = sc.length ? Math.round((sc.reduce((a, x) => a + x, 0) / sc.length) * 10) / 10 : null;
-  const qs = getQS(), sp = getSP();
-  const lines = reportHead("【知識トレーニング 週間】" + md(days[0]) + "〜" + md(days[6]));
-  lines.push("週間 " + (quiz + inq) + "問（四択 " + quiz + " ・ 問合せ " + inq + "/63）");
-  lines.push(avg === null ? "問合せAI なし" : "問合せAI 平均 " + avg + "点（" + sc.length + "問）");
-  lines.push("四択累計 基礎 " + (qs.n ? Math.round((qs.ok / qs.n) * 100) : 0) + "%（" + qs.ok + "/" + qs.n + "） ・ 特化 " + (sp.n ? Math.round((sp.ok / sp.n) * 100) : 0) + "%（" + sp.ok + "/" + sp.n + "）");
-  lines.push("日別 " + days.map((d) => md(d) + ":" + solvedForDay(d).total).join(" "));
-  return { text: lines.join("\n"), period: days[0] };
-}
-function tryAutoSend(kind, period, text) {
-  if (!RELAY_URL || !RELAY_KEY) return;
-  const k = kind + "|" + period + "|" + text;
-  if (relaySent[k]) return;
-  relaySent[k] = true;
-  fetch(RELAY_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ key: RELAY_KEY, kind: kind, period: period, body: text }) })
-    .then((r) => { if (r && r.ok) { repMsg = "自動送信しました"; if (tab === "rec") renderTab(); } })
-    .catch(() => {});
-}
-function maybeAutoDaily() {
-  if (!RELAY_URL || !RELAY_KEY) return;
-  if (inqDayProgress(TODAY).done < GOAL_INQ) return;
-  const r = buildReportText("daily");
-  tryAutoSend("daily", r.period, r.text);
-}
-function composeReport(kind) {
-const r = buildReportText(kind);
-repText = r.text;
-repMsg = "作成済み"; renderTab();
-tryAutoSend(kind, r.period, r.text);
-}
 function renderRec(pane) {
 const solvedToday = solvedForDay(TODAY); const streak = computeStreak(TODAY);
 const inqProg = inqDayProgress(TODAY); const inqToday = inqProg.done;
 const solvedTotal = totalSolved();
-const recentDays = Array.from({ length: 7}, (_, i) => addDays(TODAY, -i));
-const chartDays = recentDays.slice().reverse();
-const maxRecent = Math.max(1,...recentDays.map((d) => solvedForDay(d).total));
-const weekSum = recentDays.reduce((a, d) => a + solvedForDay(d).total, 0);
-const prevWeekSum = Array.from({ length: 7}, (_, i) => addDays(TODAY, -7 - i)).reduce((a, d) => a + solvedForDay(d).total, 0);
-const dots14 = Array.from({ length: 14}, (_, i) => addDays(TODAY, -13 + i));
+const days14 = Array.from({ length: 14 }, (_, k) => addDays(TODAY, -13 + k));
+const max14 = Math.max(1, ...days14.map((d) => solvedForDay(d).total));
+const weekSum = days14.slice(7).reduce((a, d) => a + solvedForDay(d).total, 0);
+const prevWeekSum = days14.slice(0, 7).reduce((a, d) => a + solvedForDay(d).total, 0);
+const dots14 = days14;
 const MILES = [25, 50, 100, 150, 200, 300, 400, 500, 750, 1000, 1500];
 const nextMile = MILES.find((m) => m > solvedTotal) || null;
-const qs = getQS(); const comp = compositeScore(); const lv = levelOf(comp.total);
+const qs = getQS(); const sp = getSP(); const comp = compositeScore(); const lv = levelOf(comp.total);
+const pct = (ok, n) => (n ? Math.round((ok / n) * 100) : null);
+const basePct = pct(qs.ok, qs.n), spPct = pct(sp.ok, sp.n);
+const S = getSRS();
+const boxCounts = [0, 0, 0, 0, 0, 0, 0]; let touched = 0;
+for (const id in S) { const r = S[id]; if (!r) continue; touched++; boxCounts[Math.min(6, Math.max(0, r.box || 0))]++; }
+const untouched = Math.max(0, ITEMS.length - touched);
+const BOXSEG = [["未着手", untouched, "var(--seg-none)"], ["段階1", boxCounts[1], "#c96f4a"], ["段階2", boxCounts[2], "#d9a441"], ["段階3", boxCounts[3], "#8fbf5a"], ["段階4", boxCounts[4], "#4da56e"], ["段階5", boxCounts[5], "#2f8f5f"], ["定着", boxCounts[6], "#14663f"]];
+const weak = Object.keys(S).filter((id) => S[id] && (S[id].lapses || 0) > 0 && ITEM[id]).sort((a, b) => (S[b].lapses - S[a].lapses) || ((S[b].n || 0) - (S[a].n || 0))).slice(0, 5);
+const setHist = INQ_SETS.map((s) => ({ s, st: setStats(s) })).filter((x) => x.st.allValid).sort((a, b) => (a.s.date < b.s.date ? 1 : -1)).slice(0, 8);
+const abar = (label, ok, n) => { const pc = pct(ok, n); return '<div class="abar"><span class="abar-l">' + label + '</span><span class="abar-bar"><i style="width:' + (pc === null ? 0 : pc) + '%"></i></span><span class="abar-v">' + (pc === null ? "—" : pc + "%") + " <small>" + ok + "/" + n + "</small></span></div>"; };
 pane.innerHTML =
 '<section class="on" aria-label="記録"><h2>記録</h2>' +
 '<div class="card momentum"><div class="mome-top"><div><b>' + solvedTotal + '</b><span>累計（問）</span></div><div class="flame"><b>' + streak + '</b><span>連続（日）</span></div><div><b>' + solvedToday.total + '</b><span>今日（問）</span></div></div>' +
-'<div class="stat" style="text-align:center">問合せ <b>' + inqToday + "</b>/" + GOAL_INQ + " ・ セット <b>" + inqProg.setsDone + "</b>/3" + (inqToday >= GOAL_INQ? '<span class="goalchip">達成</span>': "") + "</div>" +
-(nextMile? '<div class="mile"><div class="mile-row"><span>累計 ' + nextMile + '問まで</span><span>あと <b>' + (nextMile - solvedTotal) + '</b>問</span></div><div class="mile-bar" aria-hidden="true"><div style="width:' + Math.min(100, (solvedTotal / nextMile) * 100) + '%"></div></div></div>': "") +
-'<div class="dots" aria-label="直近14日">' + dots14.map((d) => '<i class="' + (dayDone(d)? "on": "") + (d === TODAY? " today": "") + '"></i>').join("") + "</div>" +
-'<div class="mile" style="margin-top:12px"><div class="lvlrow" style="margin-top:0"><span class="charbox char-mini">' + charSVG(lv.band.lv) + '</span><span class="lvlbadge">Lv' + lv.band.lv + '</span><span class="lvlname">' + lv.band.name + '</span><span class="note" style="margin-left:auto">' + (lv.toNext!== null? '次まで あと <b style="color:var(--text)">' + lv.toNext.toFixed(1) + "</b>点": "最上位") + '</span></div><div class="lvlbar" aria-hidden="true"><div style="width:' + lv.frac * 100 + '%"></div></div><p class="lvlcan">' + lv.band.can + "</p></div></div>" +
-'<div class="card"><h3 class="sl2">直近7日 ・ 合計 ' + weekSum + '問</h3><div class="chart" role="img" aria-label="直近7日の解いた問題数。合計' + weekSum + '問">' +
-chartDays.map((d) => { const s = solvedForDay(d); return '<div class="col' + (d === TODAY? " today": "") + '"><span class="cval">' + s.total + '</span><div class="cbar" style="height:' + Math.max(4, (s.total / maxRecent) * 88) + 'px"></div><span class="clab">' + md(d) + " " + dowJa(d) + "</span></div>";}).join("") + "</div>" +
-'<p class="weekdiff">先週 ' + prevWeekSum + "問 → 今週 <b>" + weekSum + "問</b>" + (weekSum - prevWeekSum!== 0? "（" + (weekSum - prevWeekSum > 0? "+": "") + (weekSum - prevWeekSum) + "）": "") + "</p>" +
-'<p class="note" style="margin-top:8px">今日：四択 ' + solvedToday.quiz + "（基礎 " + solvedToday.base + " ・ 特化 " + solvedToday.sp + "）</p></div>" +
-'<div class="card"><h3 class="sl2">報告文</h3><div class="form"><button type="button" class="btn sub" id="rep-daily">今日分を作る</button><button type="button" class="btn sub" id="rep-weekly">週間を作る</button></div>' +
-'<label class="flabel" for="report-text" style="margin-top:12px">プレビュー</label><textarea id="report-text" readonly rows="10" style="min-height:200px">' + esc(repText) + "</textarea>" +
-'<div class="form" style="margin-top:12px"><button type="button" class="btn" id="rep-copy">コピー</button><span class="note" role="status">' + esc(repMsg) + "</span></div></div>" +
+'<div class="stat" style="text-align:center">問合せ <b>' + inqToday + "</b>/" + GOAL_INQ + " ・ セット <b>" + inqProg.setsDone + "</b>/3 ・ 総回答数 <b>" + comp.vol + "</b>" + (inqToday >= GOAL_INQ ? '<span class="goalchip">達成</span>' : "") + "</div>" +
+(nextMile ? '<div class="mile"><div class="mile-row"><span>累計 ' + nextMile + '問まで</span><span>あと <b>' + (nextMile - solvedTotal) + '</b>問</span></div><div class="mile-bar" aria-hidden="true"><div style="width:' + Math.min(100, (solvedTotal / nextMile) * 100) + '%"></div></div></div>' : "") +
+'<div class="dots" aria-label="直近14日">' + dots14.map((d) => '<i class="' + (dayDone(d) ? "on" : "") + (d === TODAY ? " today" : "") + '"></i>').join("") + "</div>" +
+'<div class="mile" style="margin-top:12px"><div class="lvlrow" style="margin-top:0"><span class="charbox char-mini">' + charSVG(lv.band.lv) + '</span><span class="lvlbadge">Lv' + lv.band.lv + '</span><span class="lvlname">' + lv.band.name + '</span><span class="note" style="margin-left:auto">' + (lv.toNext !== null ? '次まで あと <b style="color:var(--text)">' + lv.toNext.toFixed(1) + "</b>点" : "最上位") + '</span></div><div class="lvlbar" aria-hidden="true"><div style="width:' + lv.frac * 100 + '%"></div></div><p class="lvlcan">' + lv.band.can + "</p></div></div>" +
+'<div class="card"><h3 class="sl2">直近14日 ・ 今週 ' + weekSum + '問</h3><div class="chart chart14" role="img" aria-label="直近14日の解いた問題数。今週合計' + weekSum + '問">' +
+days14.map((d) => { const s = solvedForDay(d); return '<div class="col' + (d === TODAY ? " today" : "") + '"><span class="cval">' + s.total + '</span><div class="cbar" style="height:' + Math.max(4, (s.total / max14) * 88) + 'px"></div><span class="clab">' + (+d.slice(8, 10)) + "</span></div>"; }).join("") + "</div>" +
+'<p class="weekdiff">先週 ' + prevWeekSum + "問 → 今週 <b>" + weekSum + "問</b>" + (weekSum - prevWeekSum !== 0 ? "（" + (weekSum - prevWeekSum > 0 ? "+" : "") + (weekSum - prevWeekSum) + "）" : "") + "</p>" +
+'<p class="note" style="margin-top:8px">今日：四択 ' + solvedToday.quiz + "（基礎 " + solvedToday.base + " ・ 特化 " + solvedToday.sp + "） ・ 問合せ " + solvedToday.inq + "</p></div>" +
+'<div class="card"><h3 class="sl2">正答率</h3>' +
+abar("基礎", qs.ok, qs.n) + abar("特化", sp.ok, sp.n) +
+QF.map((f, k) => abar(f, (qs.byF[k] || {}).ok || 0, (qs.byF[k] || {}).n || 0)).join("") + "</div>" +
+'<div class="card"><h3 class="sl2">定着度（全' + ITEMS.length + '問）</h3>' +
+'<div class="stack" role="img" aria-label="定着度の分布">' + BOXSEG.filter((x) => x[1] > 0).map((x) => '<i style="width:' + (x[1] / ITEMS.length) * 100 + "%;background:" + x[2] + '"></i>').join("") + "</div>" +
+'<div class="legend">' + BOXSEG.map((x) => '<span style="--c:' + x[2] + '">' + x[0] + " " + x[1] + "</span>").join("") + "</div>" +
+'<p class="rule">定着度 ' + srsProgress().pct + "% ・ 着手 " + touched + "問</p></div>" +
+(setHist.length ? '<div class="card"><h3 class="sl2">問合せ セット別</h3>' + setHist.map((x) => '<div class="abar"><span class="abar-l">' + md(x.s.date) + " " + esc(x.s.label) + '</span><span class="abar-bar"><i style="width:' + x.st.setAvg + '%"></i></span><span class="abar-v">' + x.st.setAvg + "<small>点</small></span></div>").join("") + "</div>" : "") +
+(weak.length ? '<div class="card"><h3 class="sl2">苦手</h3>' + weak.map((id) => '<div class="weakrow"><span class="weakq">' + esc(String(ITEM[id].q.q || "").slice(0, 30)) + '</span><span class="weakn">×' + (S[id].lapses || 0) + "</span></div>").join("") + "</div>" : "") +
 "<h2>レベル</h2><div class=\"card\"><ul class=\"ladder\">" +
-LEVELS.map((b) => '<li class="' + (b.lv === lv.band.lv? "cur": comp.total >= b.min? "done": "") + '"><span class="lchar' + (b.lv > lv.band.lv ? " sil" : "") + '">' + charSVG(b.lv) + '</span><span class="llv">Lv' + b.lv + '</span><span class="lname">' + b.name + "</span><span>" + b.can + "</span></li>").join("") + "</ul></div>" +
+LEVELS.map((b) => '<li class="' + (b.lv === lv.band.lv ? "cur" : comp.total >= b.min ? "done" : "") + '"><span class="lchar' + (b.lv > lv.band.lv ? " sil" : "") + '">' + charSVG(b.lv) + '</span><span class="llv">Lv' + b.lv + '</span><span class="lname">' + b.name + "</span><span>" + b.can + "</span></li>").join("") + "</ul></div>" +
 "<h2>分野別</h2><div class=\"card\">" +
-CATS.map((c) => { const b = qs.byF[c.qf] || { n: 0, ok: 0}; return '<div class="cat"><h3>' + c.name + "<span>" + c.w + "% ・ 四択 " + b.ok + "/" + b.n + "</span></h3>" + c.items.map(([n, s]) => '<div class="frow"><div class="n">' + n + " ★" + s + '</div><div class="bar"><div class="fill" style="width:' + s * 20 + "%" + (s < 3? ";background:var(--warn)": "") + '"></div></div><div class="p">' + s * 20 + "</div></div>").join("") + "</div>";}).join("") +
+CATS.map((c) => { const b = qs.byF[c.qf] || { n: 0, ok: 0 }; return '<div class="cat"><h3>' + c.name + "<span>" + c.w + "% ・ 四択 " + b.ok + "/" + b.n + "</span></h3>" + c.items.map(([n, s]) => '<div class="frow"><div class="n">' + n + " ★" + s + '</div><div class="bar"><div class="fill" style="width:' + s * 20 + "%" + (s < 3 ? ";background:var(--warn)" : "") + '"></div></div><div class="p">' + s * 20 + "</div></div>").join("") + "</div>"; }).join("") +
 "</div></section>";
-document.getElementById("rep-daily").onclick = () => composeReport("daily");
-document.getElementById("rep-weekly").onclick = () => composeReport("weekly");
-document.getElementById("rep-copy").onclick = () => {
-if (!repText) { repMsg = "先に作ってください"; renderTab(); return;}
-if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(repText).then(() => { repMsg = "コピーしました"; renderTab();}, () => { repMsg = "コピーできませんでした"; renderTab();});
-else { repMsg = "長押しでコピーしてください"; renderTab();}
-};
 }
 
 /* ================= 描画ルーター ================= */
@@ -1515,7 +1594,8 @@ else renderInqFocus(pane);
 refreshFocusBar();
 return;
 }
-if (tab === "sheet") renderPrep(pane);
+if (tab === "home") renderHome(pane);
+else if (tab === "sheet") renderPrep(pane);
 else if (tab === "quiz") renderQuiz(pane);
 else if (tab === "inq") renderInq(pane);
 else renderRec(pane);
