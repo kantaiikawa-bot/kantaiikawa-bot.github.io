@@ -1092,7 +1092,46 @@ const CASE_SET_DATE = {}; INQ_SETS.forEach((set) => set.cases.forEach((c) => { C
 const gradeValid = (s) => !!s && typeof s.score === "number" && s.ga === (s.a || "");
 const isPending = (s) => !!s && !!s.pending && s.ga === (s.a || "");
 function inqDoneLog() { const out = {}; for (const id in inqStateOf()) { const s = inqStateOf()[id]; if (s && s.doneDate) { const d = CASE_SET_DATE[id] || s.doneDate; (out[d] = out[d] || []).push(id); } } return out; }
-function daySets(date) { const i = INQ_SETS.findIndex((x) => x.date === date); if (i < 0) return []; return [0, 1, 2].map((k) => INQ_SETS[(i + k) % INQ_SETS.length]); }
+function daySets(date) { const i = INQ_SETS.findIndex((x) => x.date === date); if (i < 0) return []; const base = [0, 1, 2].map((k) => INQ_SETS[(i + k) % INQ_SETS.length]); const rev = buildReviewSet(date, base); return rev ? [base[0], base[1], rev] : base; }
+const CASE_BY_ID = {}; INQ_SETS.forEach((set) => set.cases.forEach((c) => { CASE_BY_ID[c.id] = c; }));
+function reviewPool(excludeIds) {
+  const st = inqStateOf(); const out = [];
+  for (const id in st) {
+    if (excludeIds[id] || !CASE_BY_ID[id]) continue;
+    const cs = st[id]; if (!cs) continue;
+    let last = null;
+    if (gradeValid(cs)) last = cs.score;
+    else if (!isPending(cs) && cs.hist && cs.hist.length) last = cs.hist[cs.hist.length - 1];
+    if (last !== null && last < 80) out.push({ id, score: last, when: cs.doneDate || "" });
+  }
+  out.sort((a, b) => (a.score - b.score) || String(a.when).localeCompare(String(b.when)));
+  return out;
+}
+function buildReviewSet(baseDate, base) {
+  const key = "rev-" + baseDate;
+  const st = inqStateOf();
+  const saved = getJ("revSets", {});
+  if (saved[key] && saved[key].length) {
+    const cases = saved[key].map((id) => CASE_BY_ID[id]).filter(Boolean);
+    if (cases.length) return { date: key, genre: "復習", cases, review: true };
+  }
+  const exclude = {}; base[0].cases.concat(base[1].cases).forEach((c) => { exclude[c.id] = 1; });
+  const pool = reviewPool(exclude);
+  if (!pool.length) return null;
+  const picked = pool.slice(0, 3).map((x) => CASE_BY_ID[x.id]);
+  const used = {}; picked.forEach((c) => { used[c.id] = 1; });
+  for (const c of base[2].cases) { if (picked.length >= 3) break; if (!used[c.id]) { picked.push(c); used[c.id] = 1; } }
+  const ns = Object.assign({}, saved); ns[key] = picked.map((c) => c.id);
+  try { setJ("revSets", ns); } catch (e) {}
+  return { date: key, genre: "復習", cases: picked, review: true };
+}
+function findSetByDate(date) {
+  const direct = INQ_SETS.find((x) => x.date === date); if (direct) return direct;
+  const base = selSetOf(TODAY).date;
+  const groups = daySets(base);
+  return groups.find((x) => x.date === date) || null;
+}
+function prevScoreOf(cs) { if (!cs) return null; if (cs.hist && cs.hist.length) return cs.hist[cs.hist.length - 1]; return null; }
 function inqDayProgress(date) { const st = inqStateOf(); const groups = daySets(date).map((set) => ({ set, done: set.cases.filter((q) => !!(st[q.id] || {}).doneDate).length })); return { done: groups.reduce((a, g) => a + g.done, 0), total: groups.reduce((a, g) => a + g.set.cases.length, 0), setsDone: groups.filter((g) => g.done >= g.set.cases.length && g.set.cases.length > 0).length, groups }; }
 function selSetOf(today) { const d = getJ("inqDay", ""); return INQ_SETS.find((x) => x.date === d) || INQ_SETS.find((x) => x.date === today) || INQ_SETS[INQ_SETS.length - 1]; }
 function solvedForDay(d) { const base = (getHist("quizHist")[d] || {}).n || 0; const sp = (getSP().byDay[d] || {}).n || 0; const inq = inqDayProgress(d).done; return { base, sp, quiz: base + sp, inq, total: base + sp + inq }; }
@@ -1986,7 +2025,7 @@ function onAnswer(id, value) {
 const next = Object.assign({}, inqStateOf());
 const cur = Object.assign({}, next[id] || {}, { a: value});
 const invalidated = typeof cur.score === "number" && cur.ga!== value;
-if (invalidated) { delete cur.score; delete cur.ga; delete cur.g; delete cur.doneDate; delete cur.pending; delete cur.comment; delete cur.fix;}
+if (invalidated) { if (typeof cur.score === "number") { cur.hist = (cur.hist || []).concat([cur.score]); } delete cur.score; delete cur.ga; delete cur.g; delete cur.doneDate; delete cur.pending; delete cur.comment; delete cur.fix;}
 next[id] = cur; store.inqState = next;
 if (invalidated) saveSnapshot();
 // バッチボタンと進捗だけ更新（入力中のテキストエリアは触らない）
@@ -2008,16 +2047,18 @@ function bindBatchButtons() {
 document.querySelectorAll("[data-grade-set]").forEach((b) => { b.onclick = () => { submitGradeSet(b.getAttribute("data-grade-set")); };});
 }
 function submitGradeSet(setDate) {
-const gs = INQ_SETS.find((x) => x.date === setDate); if (!gs) return;
+const gs = findSetByDate(setDate); if (!gs) return;
 const next = Object.assign({}, inqStateOf());
 const items = [];
 gs.cases.forEach((q) => {
   const cur = Object.assign({}, next[q.id] || {});
   if (!(cur.a || "").trim()) return;
+  const prevScore = typeof cur.score === "number" ? cur.score : prevScoreOf(cur);
+  if (typeof cur.score === "number" && cur.ga !== (cur.a || "")) { cur.hist = (cur.hist || []).concat([cur.score]); }
   cur.pending = true; cur.ga = cur.a || ""; cur.doneDate = setDate;
   delete cur.score; delete cur.g; delete cur.comment; delete cur.fix;
   next[q.id] = cur;
-  items.push({ id: q.id, setDate: setDate, type: q.type, who: q.who, voice: q.voice, ask: q.ask, ans: q.ans, exp: q.exp, use: q.use, answer: cur.a });
+  items.push({ id: q.id, setDate: setDate, type: q.type, who: q.who, voice: q.voice, ask: q.ask, ans: q.ans, exp: q.exp, use: q.use, answer: cur.a, prevScore: prevScore });
 });
 store.inqState = next;
 checkingSets[setDate] = true; INQ_POS = 0; INQ_RESULT = true;
@@ -2069,7 +2110,7 @@ h += '<div class="card hint"><span>特化 ' + spDone + "/" + (set.sq || []).leng
 pane.innerHTML = h;
 pane.querySelectorAll("[data-day]").forEach((b) => { b.onclick = () => pickDay(b.getAttribute("data-day"));});
 document.getElementById("inq-gosp").onclick = goSp;
-pane.querySelectorAll("[data-setopen]").forEach((b) => { b.onclick = () => { const d = b.getAttribute("data-setopen"); const s2 = INQ_SETS.find((x) => x.date === d); INQ_POS = 0; INQ_RESULT = !!s2 && s2.cases.every((c) => gradeValid(inqStateOf()[c.id])); FOCUS = { type: "inq", date: d }; window.scrollTo(0, 0); renderAll(); }; });
+pane.querySelectorAll("[data-setopen]").forEach((b) => { b.onclick = () => { const d = b.getAttribute("data-setopen"); const s2 = findSetByDate(d); INQ_POS = 0; INQ_RESULT = !!s2 && s2.cases.every((c) => gradeValid(inqStateOf()[c.id])); FOCUS = { type: "inq", date: d }; window.scrollTo(0, 0); renderAll(); }; });
 }
 function renderInqFocus(pane) {
 const set = selSetOf(TODAY); const st = inqStateOf();
@@ -2099,7 +2140,7 @@ const s = st[q.id] || {}; const valid = gradeValid(s); const checking = !!checki
 const showModel = valid || checking || isPending(s);
 let h = '<section class="on" aria-label="問合せ">';
 h += '<div class="card icard' + (showModel ? " has-model" : "") + '"><div class="chips"><span class="chip q">Q' + (i + 1) + " / " + gs.cases.length + '</span><span class="chip">' + esc(q.type) + "</span>" + (ss.allValid && valid ? '<span class="chip new">' + s.score + "点</span>" : "") + "</div>" +
-'<p class="who">お客様（' + esc(q.who) + '）</p><div class="bubble">「' + esc(q.voice) + '」</div><div class="ask">' + esc(q.ask) + "</div>" +
+(gs.review && prevScoreOf(s) !== null ? '<span class="chip">前回' + prevScoreOf(s) + "点</span>" : "") + '<p class="who">お客様（' + esc(q.who) + '）</p><div class="bubble">「' + esc(q.voice) + '」</div><div class="ask">' + esc(q.ask) + "</div>" +
 '<label class="flabel" for="answer-' + q.id + '">回答</label><textarea id="answer-' + q.id + '" data-answer="' + q.id + '" placeholder="回答を書く">' + esc(s.a || "") + "</textarea>";
 if (valid) {
 h += '<div class="gradebox"><div class="graded reveal" role="status"><div class="gscore"><b>' + s.score + '</b><span>点 / 100</span><span class="gband">' + bandOf(s.score) + '</span></div>' + (s.fix ? '<p class="gpt"><span class="gpk fix">直す点</span>' + esc(s.fix) + "</p>" : "") + (s.comment ? '<p class="gpt">' + esc(s.comment) + "</p>" : "") + "</div></div>";
