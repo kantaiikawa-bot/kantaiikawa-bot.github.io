@@ -1090,6 +1090,7 @@ const getHist = (key) => getJ(key, {});
 const inqStateOf = () => getJ("inqState", {});
 const CASE_SET_DATE = {}; INQ_SETS.forEach((set) => set.cases.forEach((c) => { CASE_SET_DATE[c.id] = set.date; }));
 const gradeValid = (s) => !!s && typeof s.score === "number" && s.ga === (s.a || "");
+const isPending = (s) => !!s && !!s.pending && s.ga === (s.a || "");
 function inqDoneLog() { const out = {}; for (const id in inqStateOf()) { const s = inqStateOf()[id]; if (s && s.doneDate) { const d = CASE_SET_DATE[id] || s.doneDate; (out[d] = out[d] || []).push(id); } } return out; }
 function daySets(date) { const i = INQ_SETS.findIndex((x) => x.date === date); if (i < 0) return []; return [0, 1, 2].map((k) => INQ_SETS[(i + k) % INQ_SETS.length]); }
 function inqDayProgress(date) { const st = inqStateOf(); const groups = daySets(date).map((set) => ({ set, done: set.cases.filter((q) => !!(st[q.id] || {}).doneDate).length })); return { done: groups.reduce((a, g) => a + g.done, 0), total: groups.reduce((a, g) => a + g.set.cases.length, 0), setsDone: groups.filter((g) => g.done >= g.set.cases.length && g.set.cases.length > 0).length, groups }; }
@@ -1145,6 +1146,8 @@ function buildStatsSnapshot() {
     weak: weakIds.map((id) => String(ITEM[id].q.q || "").slice(0, 30))
   };
 }
+setTimeout(fetchGrades, 1500);
+setInterval(fetchGrades, 60000);
 function saveSnapshot() {
   if (!RELAY_URL || !RELAY_KEY) return;
   try {
@@ -1961,12 +1964,15 @@ const st = inqStateOf();
 const answered = gs.cases.filter((q) => (st[q.id] && st[q.id].a || "").trim()).length;
 const allValid = gs.cases.every((q) => gradeValid(st[q.id]));
 const setAvg = allValid? Math.round((gs.cases.reduce((a, q) => a + (st[q.id].score || 0), 0) / gs.cases.length) * 10) / 10: null;
-return { answered, allAnswered: answered >= gs.cases.length, allValid, setAvg};
+const pendN = gs.cases.filter((q) => isPending(st[q.id])).length;
+return { answered, allAnswered: answered >= gs.cases.length, allValid, setAvg, pendN, allPending: pendN >= gs.cases.length };
 }
 function batchBoxHTML(gs, gi) {
 const ss = setStats(gs);
-if (ss.allValid ||!ss.allAnswered || checkingSets[gs.date]) return "";
-return '<div class="card batchbox"><button type="button" class="btn big" data-grade-set="' + gs.date + '" aria-label="セット' + (gi + 1) + 'をまとめて採点する">3問まとめて採点</button></div>';
+if (ss.allValid) return "";
+if (ss.allPending) return '<div class="card batchbox"><p class="note" style="text-align:center">採点中 — 終わったら自動で点数が入ります</p></div>';
+if (!ss.allAnswered || checkingSets[gs.date]) return "";
+return '<div class="card batchbox"><button type="button" class="btn big" data-grade-set="' + gs.date + '" aria-label="セット' + (gi + 1) + 'を採点に出す">採点に出す</button></div>';
 }
 function inqProgHTML() {
 const set = selSetOf(TODAY); const prog = inqDayProgress(set.date);
@@ -1980,7 +1986,7 @@ function onAnswer(id, value) {
 const next = Object.assign({}, inqStateOf());
 const cur = Object.assign({}, next[id] || {}, { a: value});
 const invalidated = typeof cur.score === "number" && cur.ga!== value;
-if (invalidated) { delete cur.score; delete cur.ga; delete cur.g; delete cur.doneDate;}
+if (invalidated) { delete cur.score; delete cur.ga; delete cur.g; delete cur.doneDate; delete cur.pending; delete cur.comment; delete cur.fix;}
 next[id] = cur; store.inqState = next;
 if (invalidated) saveSnapshot();
 // バッチボタンと進捗だけ更新（入力中のテキストエリアは触らない）
@@ -1996,22 +2002,56 @@ renderHeader();
 refreshFocusBar();
 }
 function setTagHTML(gs, ss) {
-return '<span id="settag-' + gs.date + '">' + (ss.allValid? '<span class="tag rel">完了 ・ 平均 ' + ss.setAvg + "点</span>": '<span class="tag">回答 ' + ss.answered + "/3</span>") + "</span>";
+return '<span id="settag-' + gs.date + '">' + (ss.allValid? '<span class="tag rel">完了 ・ 平均 ' + ss.setAvg + "点</span>": ss.allPending? '<span class="tag">採点中</span>': '<span class="tag">回答 ' + ss.answered + "/3</span>") + "</span>";
 }
 function bindBatchButtons() {
-document.querySelectorAll("[data-grade-set]").forEach((b) => { b.onclick = () => { checkingSets[b.getAttribute("data-grade-set")] = true; INQ_POS = 0; INQ_RESULT = false; renderTab();};});
+document.querySelectorAll("[data-grade-set]").forEach((b) => { b.onclick = () => { submitGradeSet(b.getAttribute("data-grade-set")); };});
 }
-function selfGrade(caseId, setDate, mark) {
+function submitGradeSet(setDate) {
+const gs = INQ_SETS.find((x) => x.date === setDate); if (!gs) return;
 const next = Object.assign({}, inqStateOf());
-const cur = Object.assign({}, next[caseId] || {});
-cur.g = mark; cur.score = GRADE_SCORE[mark]; cur.ga = cur.a || ""; cur.doneDate = setDate;
-next[caseId] = cur; store.inqState = next;
-const gs = INQ_SETS.find((x) => x.date === setDate);
-if (gs && gs.cases.every((q) => gradeValid(next[q.id]))) delete checkingSets[setDate];
-if (gs) { if (gs.cases.every((q) => gradeValid(next[q.id]))) INQ_RESULT = true; else { const ni = gs.cases.findIndex((q) => !gradeValid(next[q.id])); if (ni >= 0) INQ_POS = ni; } }
-saveSnapshot();
-renderHeader(); renderTab();
+const items = [];
+gs.cases.forEach((q) => {
+  const cur = Object.assign({}, next[q.id] || {});
+  if (!(cur.a || "").trim()) return;
+  cur.pending = true; cur.ga = cur.a || ""; cur.doneDate = setDate;
+  delete cur.score; delete cur.g; delete cur.comment; delete cur.fix;
+  next[q.id] = cur;
+  items.push({ id: q.id, setDate: setDate, type: q.type, who: q.who, voice: q.voice, ask: q.ask, ans: q.ans, exp: q.exp, use: q.use, answer: cur.a });
+});
+store.inqState = next;
+checkingSets[setDate] = true; INQ_POS = 0; INQ_RESULT = true;
+try { fetch(RELAY_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ key: RELAY_KEY, action: "grade_queue", items: items }) }).catch(() => {}); } catch (e) {}
+saveSnapshot(); renderHeader(); renderTab();
+fetchGrades();
 }
+function fetchGrades() {
+try {
+  const sc = document.createElement("script");
+  sc.src = RELAY_URL + "?action=grades&key=" + encodeURIComponent(RELAY_KEY) + "&cb=ktGrades&_=" + Date.now();
+  sc.onerror = () => { try { sc.remove(); } catch (e) {} };
+  document.head.appendChild(sc);
+  setTimeout(() => { try { sc.remove(); } catch (e) {} }, 8000);
+} catch (e) {}
+}
+window.ktGrades = function (data) {
+try {
+  if (!data || !data.grades) return;
+  const next = Object.assign({}, inqStateOf());
+  let changed = false;
+  Object.keys(data.grades).forEach((id) => {
+    const r = data.grades[id]; const cur = next[id];
+    if (!cur || typeof r.score !== "number") return;
+    if (r.ga !== (cur.a || "")) return;
+    if (gradeValid(cur) && cur.score === r.score) { if (cur.pending) { delete cur.pending; next[id] = cur; changed = true; } return; }
+    cur.score = r.score; cur.g = bandOf(r.score); cur.ga = cur.a || "";
+    cur.comment = r.comment || ""; cur.fix = r.fix || ""; delete cur.pending;
+    next[id] = cur; changed = true;
+  });
+  if (changed) { store.inqState = next; saveSnapshot(); renderHeader(); if (typeof renderTab === "function") renderTab(); }
+} catch (e) {}
+};
+function selfGrade(caseId, setDate, mark) { /* 自己採点は廃止（非同期採点に移行） */ }
 function modelBoxHTML(q) {
 return '<div class="modelbox reveal"><div class="modelbox-h">模範解答はこちら</div><dl class="model"><dt>正解</dt><dd>' + esc(q.ans) + "</dd><dt>解説</dt><dd>" + esc(q.exp) + "</dd><dt>実務</dt><dd>" + esc(q.use) + '</dd><div class="src"><dt>根拠</dt><dd>' + esc(q.src) + "</dd></div></dl></div>";
 }
@@ -2038,10 +2078,15 @@ const gi = prog.groups.findIndex((g) => g.set.date === FOCUS.date);
 const g = prog.groups[gi < 0 ? 0 : gi]; const gs = g.set; const ss = setStats(gs);
 if (INQ_POS > gs.cases.length - 1) INQ_POS = gs.cases.length - 1;
 if (INQ_POS < 0) INQ_POS = 0;
-if (ss.allValid && INQ_RESULT) {
+if ((ss.allValid || ss.allPending) && INQ_RESULT) {
 let rh = '<section class="on" aria-label="問合せ結果">';
+if (ss.allValid) {
 rh += '<div class="card icard inq-res"><div class="sl2">セット' + ((gi < 0 ? 0 : gi) + 1) + ' 結果</div><div class="rscore"><b>' + ss.setAvg + '</b><span>点 / 100（平均）</span></div>';
-rh += gs.cases.map((c, ci) => { const cs = st[c.id] || {}; return '<button type="button" class="rrow" data-review="' + ci + '"><span class="rq">Q' + (ci + 1) + '</span><span class="rt">' + esc(c.type) + '</span><span class="rm ' + (cs.g === "○" ? "good" : cs.g === "△" ? "mid" : "bad") + '">' + esc(cs.g || "") + '</span><span class="rs">' + cs.score + '点</span><span class="rgo" aria-hidden="true">›</span></button>'; }).join("");
+rh += gs.cases.map((c, ci) => { const cs = st[c.id] || {}; return '<button type="button" class="rrow" data-review="' + ci + '"><span class="rq">Q' + (ci + 1) + '</span><span class="rt">' + esc(c.type) + '</span><span class="rm ' + (cs.g === "○" || cs.g === "◎" ? "good" : cs.g === "△" ? "mid" : "bad") + '">' + esc(cs.g || "") + '</span><span class="rs">' + cs.score + '点</span><span class="rgo" aria-hidden="true">›</span></button>'; }).join("");
+} else {
+rh += '<div class="card icard inq-res"><div class="sl2">セット' + ((gi < 0 ? 0 : gi) + 1) + '</div><div class="rscore"><b>お疲れ様！</b></div><p class="note" style="text-align:center">結果は知識トレーニングのチャットに出ます</p>';
+rh += gs.cases.map((c, ci) => { const cs = st[c.id] || {}; return '<button type="button" class="rrow" data-review="' + ci + '"><span class="rq">Q' + (ci + 1) + '</span><span class="rt">' + esc(c.type) + '</span><span class="rs">採点中</span><span class="rgo" aria-hidden="true">›</span></button>'; }).join("");
+}
 rh += '</div><div class="inq-nav"><button type="button" class="btn sub" id="inq-list">セット一覧へ</button>' + (gi >= 0 && gi < prog.groups.length - 1 ? '<button type="button" class="btn" id="inq-nextset">次のセットへ ›</button>' : "") + "</div></section>";
 pane.innerHTML = rh;
 document.getElementById("inq-list").onclick = exitFocus;
@@ -2051,15 +2096,15 @@ return;
 }
 const i = INQ_POS; const q = gs.cases[i];
 const s = st[q.id] || {}; const valid = gradeValid(s); const checking = !!checkingSets[gs.date];
-const showModel = valid || checking;
+const showModel = valid || checking || isPending(s);
 let h = '<section class="on" aria-label="問合せ">';
 h += '<div class="card icard' + (showModel ? " has-model" : "") + '"><div class="chips"><span class="chip q">Q' + (i + 1) + " / " + gs.cases.length + '</span><span class="chip">' + esc(q.type) + "</span>" + (ss.allValid && valid ? '<span class="chip new">' + s.score + "点</span>" : "") + "</div>" +
 '<p class="who">お客様（' + esc(q.who) + '）</p><div class="bubble">「' + esc(q.voice) + '」</div><div class="ask">' + esc(q.ask) + "</div>" +
 '<label class="flabel" for="answer-' + q.id + '">回答</label><textarea id="answer-' + q.id + '" data-answer="' + q.id + '" placeholder="回答を書く">' + esc(s.a || "") + "</textarea>";
 if (valid) {
-h += '<div class="gradebox"><div class="graded reveal" role="status"><div class="gscore"><b>' + s.score + '</b><span>点 / 100</span><span class="gband">' + bandOf(s.score) + '</span></div><p class="gpt"><span class="gpk ' + (s.g === "○" ? "good" : "fix") + '">自己採点</span>' + esc(s.g || "") + "</p></div></div>";
-} else if (checking && (s.a || "").trim()) {
-h += '<div class="grade"><p>自己採点</p><div class="row">' + ["○", "△", "×"].map((m, mi) => '<button type="button" class="g' + mi + '" data-self="' + q.id + "|" + gs.date + "|" + m + '" aria-label="' + m + 'で自己採点">' + m + "</button>").join("") + "</div></div>";
+h += '<div class="gradebox"><div class="graded reveal" role="status"><div class="gscore"><b>' + s.score + '</b><span>点 / 100</span><span class="gband">' + bandOf(s.score) + '</span></div>' + (s.fix ? '<p class="gpt"><span class="gpk fix">直す点</span>' + esc(s.fix) + "</p>" : "") + (s.comment ? '<p class="gpt">' + esc(s.comment) + "</p>" : "") + "</div></div>";
+} else if ((checking || isPending(s)) && (s.a || "").trim()) {
+h += '<div class="grade"><p>採点中 — 終わったら自動で点数が入ります</p></div>';
 }
 if (showModel) h += modelBoxHTML(q);
 h += "</div>";
