@@ -1180,7 +1180,7 @@ function buildStatsSnapshot() {
     todayTotal: s.total, todayQuiz: s.quiz, todayInquiry: s.inq, todaySets: prog.setsDone,
     basicCorrect: qh.ok, basicTotal: qh.n, specialCorrect: sph.ok, specialTotal: sph.n,
     inquiryAvg: inquiryAvg,
-    categories: QF.map((f, k) => { const b = qs.byF[k] || { n: 0, ok: 0 }; return { name: f, pct: b.n ? Math.round((b.ok / b.n) * 100) : null }; }),
+    categories: QF.map((f, k) => { const b = qs.byF[k] || { n: 0, ok: 0 }; return { name: f, pct: b.n ? Math.round((b.ok / b.n) * 100) : 0 }; }),
     boxes: boxCounts,
     weak: weakIds.map((id) => String(ITEM[id].q.q || "").slice(0, 30))
   };
