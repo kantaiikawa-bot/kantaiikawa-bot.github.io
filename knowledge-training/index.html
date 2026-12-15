@@ -1051,6 +1051,12 @@ body:not(.focus-on) .today-card{justify-content:space-between}
 body:not(.focus-on) .today-cols{flex:1 1 auto}
 body:not(.focus-on) .today-col{justify-content:center}
 body:not(.focus-on) .today-goal{margin-top:14px}
+/* 採点済みレビュー（.review）だけ：カード全体を唯一のスクロールにし、子要素は縮めない（回答モードの1画面固定は不変） */
+.wrap.focus .card.icard.review,.focus .icard.review{display:block;overflow-y:auto}
+.focus .icard.review .bubble,.focus .icard.review .ask{flex:none;overflow:visible;height:auto;max-height:none}
+.focus .icard.review textarea{flex:none;overflow:hidden;resize:none}
+.focus .icard.review .modelbox{flex:none;overflow:visible;height:auto;max-height:none}
+.focus .icard.review .gradebox{flex:none}
 
     </style>
   </head>
@@ -2139,7 +2145,7 @@ const i = INQ_POS; const q = gs.cases[i];
 const s = st[q.id] || {}; const valid = gradeValid(s); const checking = !!checkingSets[gs.date];
 const showModel = valid || checking || isPending(s);
 let h = '<section class="on" aria-label="問合せ">';
-h += '<div class="card icard' + (showModel ? " has-model" : "") + '"><div class="chips"><span class="chip q">Q' + (i + 1) + " / " + gs.cases.length + '</span><span class="chip">' + esc(q.type) + "</span>" + (ss.allValid && valid ? '<span class="chip new">' + s.score + "点</span>" : "") + "</div>" +
+h += '<div class="card icard' + (showModel ? " has-model" : "") + (valid ? " review" : "") + '"><div class="chips"><span class="chip q">Q' + (i + 1) + " / " + gs.cases.length + '</span><span class="chip">' + esc(q.type) + "</span>" + (ss.allValid && valid ? '<span class="chip new">' + s.score + "点</span>" : "") + "</div>" +
 (gs.review && prevScoreOf(s) !== null ? '<span class="chip">前回' + prevScoreOf(s) + "点</span>" : "") + '<p class="who">お客様（' + esc(q.who) + '）</p><div class="bubble">「' + esc(q.voice) + '」</div><div class="ask">' + esc(q.ask) + "</div>" +
 '<label class="flabel" for="answer-' + q.id + '">回答</label><textarea id="answer-' + q.id + '" data-answer="' + q.id + '" placeholder="回答を書く">' + esc(s.a || "") + "</textarea>";
 if (valid) {
@@ -2155,6 +2161,7 @@ h += '<div class="inq-nav"><button type="button" class="btn sub" id="inq-prev"' 
 gs.cases.map((c, ci) => { const cs = st[c.id] || {}; return '<i class="' + (ci === i ? "cur" : "") + (gradeValid(cs) ? " done" : (cs.a || "").trim() ? " ans" : "") + '"></i>'; }).join("") +
 "<span>" + (i + 1) + " / " + gs.cases.length + '</span></div><button type="button" class="btn" id="inq-next"' + (i === gs.cases.length - 1 ? " disabled" : "") + ">次へ ›</button></div></section>";
 pane.innerHTML = h;
+if (valid) pane.querySelectorAll("textarea[data-answer]").forEach((ta) => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + "px"; });
 const pv = document.getElementById("inq-prev"); if (pv) pv.onclick = () => { INQ_POS = Math.max(0, INQ_POS - 1); renderTab(); };
 const tr = document.getElementById("inq-toresult"); if (tr) tr.onclick = () => { INQ_RESULT = true; renderTab(); };
 const nx = document.getElementById("inq-next"); if (nx) nx.onclick = () => { INQ_POS = Math.min(gs.cases.length - 1, INQ_POS + 1); renderTab(); };
